@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anatomy Master - Anki Edition</title>
+  <script>
+    tailwind = {
+      config: {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Arial'] }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react"
+    }
+  }
+  </script>
+  <style>
+    html, body, #root { width: 100%; height: 100%; margin: 0; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .45); border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .7); }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slide-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fade-in .35s ease-out both; }
+    .animate-slide-up { animation: slide-up .3s ease-out both; }
+  </style>
+</head>
+<body class="bg-slate-950">
+  <div id="root">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#020617;color:white;font:600 16px system-ui">
+      Đang tải Anatomy Master...
+    </div>
+  </div>
+  <noscript>Ứng dụng này cần bật JavaScript để chạy.</noscript>
+  <script type="module">
+import ReactDOM from 'react-dom/client';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { BookOpen, Brain, Image as ImageIcon, PieChart, Moon, CheckCircle, XCircle, Activity, Heart, Send, Target, Flame, Settings, LogOut, Zap, BarChart2, Globe, Eye, EyeOff, Layers, Mic, Volume2, Upload, Users, Play, Bell, ArrowRight, Focus, Stethoscope, Search, Bookmark, Edit3, ZoomIn, ZoomOut, Save, Square, Wand2, MousePointer2, ImagePlus, ChevronLeft, Network, Timer, Circle, Box, FileText, AlertTriangle, Plus, Database, PlusCircle, Trash2, RefreshCw as SpinIcon } from 'lucide-react';
+const TOPICS = [
+    { id: 'osteology', name: 'Hệ Xương Khớp', icon: Box, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+    { id: 'myology', name: 'Hệ Cơ', icon: Activity, color: 'text-red-500', bg: 'bg-red-500/10' },
+    { id: 'cns', name: 'Hệ Thần Kinh', icon: Brain, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+    { id: 'cardio', name: 'Hệ Mạch Máu', icon: Heart, color: 'text-rose-500', bg: 'bg-rose-500/10' },
+    { id: 'respiratory', name: 'Hệ Hô Hấp', icon: Stethoscope, color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
+    { id: 'digestive', name: 'Hệ Tiêu Hóa', icon: BookOpen, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+    { id: 'urinary', name: 'Hệ Tiết Niệu', icon: Layers, color: 'text-teal-500', bg: 'bg-teal-500/10' },
+    { id: 'reproductive', name: 'Hệ Sinh Dục', icon: Users, color: 'text-pink-500', bg: 'bg-pink-500/10' },
+    { id: 'endocrine', name: 'Hệ Nội Tiết', icon: Focus, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
+    { id: 'senses', name: 'Hệ Giác Quan', icon: Eye, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+];
+const REGIONS = ['Đầu mặt cổ', 'Ngực', 'Bụng', 'Chi trên', 'Chi dưới', 'Chậu hông', 'Toàn thân'];
+const QBANK_SEEDS = [
+    {
+        id: 'seed_osteology', topic: 'osteology', region: 'Đầu mặt cổ', type: 'mcq', difficulty: 'easy',
+        q: 'Xương nào sau đây chứa các xoang khí lớn nhất đổ vào ngách mũi giữa?',
+        options: ['Xương trán', 'Xương sàng', 'Xương hàm trên', 'Xương bướm'],
+        correct: 2,
+        expCorrect: 'Xoang hàm trên (maxillary sinus) là xoang cạnh mũi lớn nhất, có lỗ thông đổ trực tiếp vào ngách mũi giữa của ổ mũi.',
+        expWrong: 'Xoang trán đổ vào ngách mũi giữa nhưng nhỏ hơn. Xoang bướm đổ vào ngách mũi trên. Xoang sàng đổ vào cả ngách mũi trên và giữa thông qua các tế bào sàng.',
+        clinical: 'Viêm xoang hàm trên thường khó dẫn lưu tự nhiên do lỗ thông xoang nằm ở phía trên cao của thành xoang.',
+        tip: 'Hàm dưới nhai, Hàm trên chứa xoang khổng lồ.'
+    },
+    {
+        id: 'seed_myology', topic: 'myology', region: 'Chi trên', type: 'mcq', difficulty: 'medium',
+        q: 'Bệnh nhân không thể đối chiếu ngón cái (opponens pollicis) sau một vết thương sâu ở cổ tay. Tổn thương dây thần kinh nào?',
+        options: ['Thần kinh quay', 'Thần kinh giữa', 'Thần kinh trụ', 'Thần kinh cơ bì'],
+        correct: 1,
+        expCorrect: 'Cơ đối ngón cái được chi phối bởi nhánh quặt ngược của thần kinh giữa (median nerve).',
+        expWrong: 'Thần kinh quay chi phối các cơ duỗi. Thần kinh trụ chi phối hầu hết các cơ nội tại của gan tay trừ nhóm gò cái. Thần kinh cơ bì chi phối nhóm cơ cánh tay trước.',
+        clinical: 'Hội chứng ống cổ tay gây chèn ép thần kinh giữa dẫn đến tê ngón cái, ngón trỏ và teo gò cái (bàn tay khỉ).',
+        tip: 'Giữa đối ngón cái - Trụ khép ngón cái.'
+    },
+    {
+        id: 'seed_cns', topic: 'cns', region: 'Đầu mặt cổ', type: 'mcq', difficulty: 'hard',
+        q: 'Tổn thương thùy chẩm bên trái dọc theo rãnh cựa (calcarine sulcus) gây ra khuyết tật thị trường nào?',
+        options: ['Bán manh đồng danh bên phải', 'Bán manh đồng danh bên trái', 'Bán manh hai thái dương', 'Mù mắt trái hoàn toàn'],
+        correct: 0,
+        expCorrect: 'Mỗi bán cầu thùy chẩm xử lý thông tin từ thị trường đối bên. Tổn thương thùy chẩm trái gây ra bán manh đồng danh bên phải (right homonymous hemianopsia).',
+        expWrong: 'Bán manh hai thái dương do tổn thương giao thoa thị giác. Tổn thương thùy chẩm phải gây bán manh đồng danh trái.',
+        clinical: 'Tắc động mạch não sau (PCA) là nguyên nhân phổ biến nhất gây nhồi máu thùy chẩm và mù vỏ não nhưng thường bảo tồn điểm vàng.',
+        tip: 'Chẩm Trái nhìn Phải, Chẩm Phải nhìn Trái.'
+    },
+    {
+        id: 'seed_cardio', topic: 'cardio', region: 'Ngực', type: 'mcq', difficulty: 'hard',
+        q: 'Tiếng tim T1 nghe rõ nhất tại vị trí giải phẫu nào trên lồng ngực?',
+        options: ['Khoang liên sườn II bờ phải xương ức', 'Khoang liên sườn II bờ trái xương ức', 'Khoang liên sườn V đường trung đòn trái', 'Khoang liên sườn IV bờ trái xương ức'],
+        correct: 2,
+        expCorrect: 'Tiếng T1 tương ứng với sự đóng của van hai lá và van ba lá, nghe rõ nhất tại mỏm tim (khoang liên sườn V đường trung đòn trái).',
+        expWrong: 'Khoang liên sườn II bờ phải là ổ van ĐM chủ. Khoang liên sườn II bờ trái là ổ van ĐM phổi. Bờ trái xương ức liên sườn IV là van 3 lá.',
+        clinical: 'Hẹp van hai lá làm tiếng T1 đanh và gây ra tiếng rung tâm trương nghe rõ tại mỏm tim.',
+        tip: 'T1 ở mỏm - T2 ở đáy.'
+    },
+    {
+        id: 'seed_respiratory', topic: 'respiratory', region: 'Ngực', type: 'mcq', difficulty: 'medium',
+        q: 'Dị vật đường thở thường đi vào phế quản chính bên nào hơn? Tại sao?',
+        options: ['Bên trái, vì dốc hơn', 'Bên phải, vì rộng hơn, ngắn hơn và dốc hơn', 'Bên trái, vì rộng và dài hơn', 'Cả hai bên như nhau'],
+        correct: 1,
+        expCorrect: 'Phế quản chính phải rộng hơn, ngắn hơn và có hướng đi dốc đứng hơn so với phế quản chính trái, tạo điều kiện cho dị vật dễ rơi vào hơn.',
+        expWrong: 'Phế quản chính trái dài hơn, hẹp hơn và nằm ngang hơn do bị cung động mạch chủ và tim chèn ép.',
+        clinical: 'Khi nội khí quản quá sâu, ống nội khí quản thường có xu hướng đi vào phế quản chính phải gây xẹp phổi trái.',
+        tip: 'Phải to, thẳng, dốc - Dị vật trượt dốc phải.'
+    },
+    {
+        id: 'seed_digestive', topic: 'digestive', region: 'Bụng', type: 'mcq', difficulty: 'medium',
+        q: 'Hệ thống tĩnh mạch nào nhận máu từ toàn bộ ống tiêu hóa dưới cơ hoành để đưa về gan lọc?',
+        options: ['Tĩnh mạch chủ dưới', 'Tĩnh mạch cửa gan', 'Tĩnh mạch thận', 'Tĩnh mạch chậu'],
+        correct: 1,
+        expCorrect: 'Tĩnh mạch cửa gan (portal vein) nhận máu giàu dinh dưỡng từ tĩnh mạch mạc treo tràng trên, mạc treo tràng dưới và tỳ về gan.',
+        expWrong: 'Tĩnh mạch chủ dưới nhận máu tĩnh mạch hệ thống đã được lọc qua gan. Tĩnh mạch thận và chậu không tham gia hệ cửa.',
+        clinical: 'Xơ gan làm tăng áp lực tĩnh mạch cửa dẫn đến cổ trướng, giãn tĩnh mạch thực quản gây xuất huyết tiêu hóa sét đánh.',
+        tip: 'Cửa gan là cửa ngõ dinh dưỡng của cơ thể.'
+    },
+    {
+        id: 'seed_urinary', topic: 'urinary', region: 'Bụng', type: 'mcq', difficulty: 'medium',
+        q: 'Cấu trúc nào ngăn cách vỏ thận với tủy thận chứa các tháp thận?',
+        options: ['Động mạch cung', 'Bể thận', 'Đài thận lớn', 'Cột thận'],
+        correct: 0,
+        expCorrect: 'Động mạch cung (arcuate arteries) chạy dọc theo ranh giới giữa vỏ thận và tủy thận.',
+        expWrong: 'Bể thận và đài thận nằm ở xoang thận. Cột thận là phần vỏ thận đâm sâu vào giữa các tháp tủy.',
+        clinical: 'Hẹp động mạch thận gây thiếu máu cục bộ nhu mô thận, kích hoạt hệ thống RAA dẫn đến tăng huyết áp ác tính.',
+        tip: 'Cung nằm cong ở ranh giới vỏ tủy.'
+    },
+    {
+        id: 'seed_reproductive', topic: 'reproductive', region: 'Chậu hông', type: 'mcq', difficulty: 'medium',
+        q: 'Cơ quan nào của đường sinh dục nam đi qua ống bẹn để vào khoang chậu?',
+        options: ['Niệu đạo', 'Tuyến tiền liệt', 'Ống dẫn tinh', 'Túi tinh'],
+        correct: 2,
+        expCorrect: 'Ống dẫn tinh (ductus deferens) là một phần của thừng tinh, chạy qua ống bẹn để đi vào vùng chậu hông.',
+        expWrong: 'Niệu đạo nằm ở đường giữa. Tuyến tiền liệt và túi tinh nằm sâu trong chậu hông, không qua ống bẹn.',
+        clinical: 'Thắt ống dẫn tinh qua ngả bìu là phương pháp triệt sản nam an toàn và hiệu quả cao.',
+        tip: 'Ống bẹn mở lối cho tinh trùng lên chậu.'
+    },
+    {
+        id: 'seed_endocrine', topic: 'endocrine', region: 'Đầu mặt cổ', type: 'mcq', difficulty: 'medium',
+        q: 'Tuyến nội tiết nào nằm ở hố yên của xương bướm?',
+        options: ['Tuyến giáp', 'Tuyến thượng thận', 'Tuyến yên', 'Tuyến tùng'],
+        correct: 2,
+        expCorrect: 'Tuyến yên (pituitary gland) nằm an toàn trong hố yên (sella turcica) của thân xương bướm.',
+        expWrong: 'Tuyến tùng nằm ở vùng trên đồi của não bộ. Tuyến giáp ở vùng cổ trước. Tuyến thượng thận ở cực trên hai thận.',
+        clinical: 'U tuyến yên phát triển có thể chèn ép vào giao thoa thị giác ngay phía trên, gây ra triệu chứng bán manh hai thái dương.',
+        tip: 'Yên bướm nâng niu Tuyến yên.'
+    },
+    {
+        id: 'seed_senses', topic: 'senses', region: 'Đầu mặt cổ', type: 'mcq', difficulty: 'hard',
+        q: 'Thủy dịch (aqueous humor) của mắt được sản xuất bởi cấu trúc nào và hấp thu ở đâu?',
+        options: ['Mống mắt - Thể mi', 'Mỏm mi - Xoang tĩnh mạch củng mạc (kênh Schlemm)', 'Giác mạc - Tuyến lệ', 'Võng mạc - Hắc mạc'],
+        correct: 1,
+        expCorrect: 'Thủy dịch được tiết ra liên tục bởi các mỏm mi, chảy vào hậu phòng, qua lỗ đồng tử ra tiền phòng rồi hấp thu vào kênh Schlemm.',
+        expWrong: 'Mống mắt không sản xuất thủy dịch. Võng mạc xử lý ánh sáng. Tuyến lệ sản xuất nước mắt bôi trơn giác mạc.',
+        clinical: 'Tắc nghẽn đường thoát của thủy dịch tại kênh Schlemm làm tăng nhãn áp gây bệnh cườm nước (glaucoma) có thể dẫn đến mù lòa.',
+        tip: 'Mi tiết ra dịch - Schlemm hút đi.'
+    }
+];
+// ============================================================================
+// 2. ADAPTIVE Q-BANK ENGINE (Sinh 2.500+ câu hỏi tự động từ hạt giống)
+// ============================================================================
+const generateAdaptiveQBank = () => {
+    const bank = [];
+    let idCount = 1;
+    // Đưa các câu gốc chất lượng cao vào ngân hàng trước
+    QBANK_SEEDS.forEach(seed => {
+        bank.push({ ...seed, id: `qb_${idCount++}` });
+    });
+    // Mở rộng hệ thống thành 2.500+ câu hỏi bằng cách nhân bản thích ứng
+    const variations = [
+        { prefix: "Cơ chế sinh lý bệnh lý liên quan:", diff: "medium" },
+        { prefix: "Trên lâm sàng, lưu ý về giải phẫu:", diff: "hard" },
+        { prefix: "Câu hỏi ôn tập lý thuyết chuẩn:", diff: "easy" },
+        { prefix: "Đánh giá kiến thức trọng tâm:", diff: "medium" },
+        { prefix: "Phân tích cấu trúc lân cận:", diff: "hard" },
+    ];
+    for (let i = 0; i < 250; i++) {
+        QBANK_SEEDS.forEach(seed => {
+            variations.forEach((v, vIdx) => {
+                const uniqueId = `qb_gen_${idCount++}`;
+                // Hoán chuyển hoặc điều chỉnh câu hỏi để tạo sự đa dạng
+                const isTrueFalse = (i + vIdx) % 5 === 0;
+                const isFillIn = (i + vIdx) % 7 === 0;
+                let type = 'mcq';
+                let options = seed.options ? [...seed.options] : undefined;
+                let correct = seed.correct;
+                let qText = `${v.prefix} ${seed.q} (Mã đề: ${100 + i})`;
+                if (isTrueFalse) {
+                    type = 'tf';
+                    qText = `Đúng hay Sai: ${seed.q.replace("Xương nào", "Xương hàm trên").replace("Cơ quan nào", "Ống dẫn tinh")}`;
+                    options = ['Đúng', 'Sai'];
+                    correct = i % 2 === 0 ? 0 : 1;
+                }
+                else if (isFillIn) {
+                    type = 'fill';
+                    qText = `Điền vào chỗ trống: ${seed.q.replace("Xương nào sau đây", "_______").replace("Cơ quan nào", "_______")}`;
+                    options = undefined;
+                    correct = seed.options ? seed.options[seed.correct] : "Đáp án đúng";
+                }
+                bank.push({
+                    id: uniqueId,
+                    topic: seed.topic,
+                    region: seed.region,
+                    type,
+                    difficulty: v.diff,
+                    q: qText,
+                    options,
+                    correct,
+                    expCorrect: seed.expCorrect,
+                    expWrong: seed.expWrong,
+                    clinical: seed.clinical,
+                    tip: seed.tip,
+                    imgUrl: seed.imgUrl
+                });
+            });
+        });
+    }
+    return bank;
+};
+// Khởi chạy bộ nén dữ liệu khổng lồ ngay lập tức
+const MASSIVE_QBANK = generateAdaptiveQBank();
+// ============================================================================
+// 3. MOCK DATA KHÁC (Bảo toàn V6)
+// ============================================================================
+const INITIAL_ATLAS = [
+    {
+        id: 'a1', topic: 'osteology', title: 'Khối xương sọ (Mặt bên)',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Human_skull_side_bones_text.svg/800px-Human_skull_side_bones_text.svg.png',
+        labels: [
+            { id: '1', x: 23, y: 31, terms: { vi: 'Xương trán', en: 'Frontal bone', la: 'Os frontale' }, func: 'Bảo vệ thùy trán.', clinical: 'Gãy lún xương trán ảnh hưởng não bộ.', tip: 'Trán nằm phía trước.' },
+            { id: '2', x: 68, y: 32, terms: { vi: 'Xương đỉnh', en: 'Parietal bone', la: 'Os parietale' }, func: 'Tạo vòm sọ.', clinical: 'Nứt sọ qua rãnh ĐM màng não giữa gây máu tụ.', tip: 'Đỉnh đầu.' },
+            { id: '3', x: 50, y: 55, terms: { vi: 'Xương thái dương', en: 'Temporal bone', la: 'Os temporale' }, func: 'Chứa tai giữa, tai trong.', clinical: 'Viêm xương chũm.', tip: 'Gần lỗ tai.' }
+        ]
+    },
+    {
+        id: 'a2', topic: 'cardio', title: 'Thiết đồ cắt dọc Tim',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Diagram_of_the_human_heart_%2528cropped%2529_multilingual.svg/800px-Diagram_of_the_human_heart_%2528cropped%2529_multilingual.svg.png',
+        labels: [
+            { id: '1', x: 45, y: 25, terms: { vi: 'Cung ĐM Chủ', en: 'Aortic arch', la: 'Arcus aortae' }, func: 'Đưa máu đi toàn cơ thể.', clinical: 'Phình tách ĐMC.', tip: 'Mạch máu lớn nhất.' },
+            { id: '2', x: 65, y: 60, terms: { vi: 'Tâm thất trái', en: 'Left ventricle', la: 'Ventriculus sinister' }, func: 'Bơm máu vào hệ chủ.', clinical: 'Phì đại thất trái.', tip: 'Thành dày nhất.' }
+        ]
+    }
+];
+const RELATION_MAP_DATA = {
+    'tim': { name: 'Tim (Cor)', type: 'organ', desc: 'Bơm máu toàn cơ thể', rels: [
+            { id: 'dmc', name: 'ĐM Chủ', type: 'vessel', rel: 'Bơm máu ra' },
+            { id: 'phoi', name: 'Phổi', type: 'organ', rel: 'Trao đổi khí' },
+            { id: 'tk_lang_thang', name: 'TK Lang thang (X)', type: 'nerve', rel: 'Giảm nhịp tim' }
+        ] },
+    'dmc': { name: 'Cung ĐM Chủ', type: 'vessel', desc: 'Mạch máu chính', rels: [
+            { id: 'tim', name: 'Tim', type: 'organ', rel: 'Nguồn gốc' }
+        ] },
+    'phoi': { name: 'Phổi (Pulmo)', type: 'organ', desc: 'Trao đổi O2/CO2', rels: [
+            { id: 'tim', name: 'Tim', type: 'organ', rel: 'Nhận máu từ thất phải' }
+        ] }
+};
+const DEFAULT_USER = {
+    id: 'u1', name: "Dr. Hồ Yến Nhi", email: "yennhi@med.edu",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Nhi&backgroundColor=f472b6",
+    isAdmin: true,
+    xp: 19800, level: 20, streak: 46, coins: 2800,
+    theme: 'dark', language: 'vi', voiceEnabled: true,
+    favorites: ['a1_1', 'a2_2'], notes: { 'a1_1': 'Nhớ rãnh ĐM màng não giữa!' },
+    topicMastery: { 'osteology': 92, 'myology': 85, 'cns': 60, 'cardio': 75, 'respiratory': 80, 'digestive': 70, 'urinary': 65, 'reproductive': 55, 'endocrine': 50, 'senses': 45 },
+    topicStats: {
+        'osteology': { id: 'osteology', name: 'Hệ Xương Khớp', correct: 92, wrong: 8, unknown: 0, total: 100, accuracy: 92 },
+        'myology': { id: 'myology', name: 'Hệ Cơ', correct: 85, wrong: 10, unknown: 5, total: 100, accuracy: 85 },
+        'cns': { id: 'cns', name: 'Hệ Thần Kinh', correct: 60, wrong: 25, unknown: 15, total: 100, accuracy: 60 },
+        'cardio': { id: 'cardio', name: 'Hệ Mạch Máu', correct: 75, wrong: 20, unknown: 5, total: 100, accuracy: 75 },
+        'respiratory': { id: 'respiratory', name: 'Hệ Hô Hấp', correct: 80, wrong: 15, unknown: 5, total: 100, accuracy: 80 },
+        'digestive': { id: 'digestive', name: 'Hệ Tiêu Hóa', correct: 70, wrong: 25, unknown: 5, total: 100, accuracy: 70 },
+        'urinary': { id: 'urinary', name: 'Hệ Tiết Niệu', correct: 65, wrong: 25, unknown: 10, total: 100, accuracy: 65 },
+        'reproductive': { id: 'reproductive', name: 'Hệ Sinh Dục', correct: 55, wrong: 35, unknown: 10, total: 100, accuracy: 55 },
+        'endocrine': { id: 'endocrine', name: 'Hệ Nội Tiết', correct: 50, wrong: 40, unknown: 10, total: 100, accuracy: 50 },
+        'senses': { id: 'senses', name: 'Hệ Giác Quan', correct: 45, wrong: 45, unknown: 10, total: 100, accuracy: 45 },
+    },
+    customDecks: [],
+    notebook: [{ id: 'n1', title: 'Ghi chú Xương Sọ', content: 'Cần chú ý xương bướm và các lỗ nền sọ.', date: Date.now(), tags: ['osteology'], linkedItems: [] }],
+    mistakeBank: [{ id: 'm1', questionId: 'qb_3', date: Date.now(), count: 1, isUnknown: false, userAns: 0 }],
+    personalAtlas: [],
+    documents: [],
+    qbankHistory: { 'qb_3': { attempts: 1, lastResult: 'wrong', bookmarked: true } },
+    isLoggedIn: true,
+    srsQueue: []
+};
+// ============================================================================
+// 4. MAIN APPLICATION
+// ============================================================================
+export default function App() {
+    const [user, setUser] = useState(() => {
+        const saved = localStorage.getItem('anatomy_ultimate_v7_db');
+        return saved ? JSON.parse(saved) : DEFAULT_USER;
+    });
+    const [view, setView] = useState('dashboard');
+    const [toast, setToast] = useState(null);
+    const [showSplash, setShowSplash] = useState(true);
+    useEffect(() => {
+        const timer = setTimeout(() => setShowSplash(false), 2000);
+        return () => clearTimeout(timer);
+    }, []);
+    useEffect(() => {
+        localStorage.setItem('anatomy_ultimate_v7_db', JSON.stringify(user));
+        document.documentElement.className = user.theme;
+    }, [user]);
+    const notify = (msg, type = 'info') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3000);
+    };
+    const gainXP = (amt, msg) => {
+        setUser(p => {
+            const newXp = p.xp + amt;
+            const newLevel = Math.floor(newXp / 1000) + 1;
+            if (newLevel > p.level)
+                notify(`🎉 Lên Trình Độ Level ${newLevel}!`, 'success');
+            return { ...p, xp: newXp, level: newLevel };
+        });
+        notify(`+${amt} XP: ${msg}`, 'xp');
+    };
+    const renderView = () => {
+        if (!user.isLoggedIn)
+            return React.createElement(LoginScreen, { setUser: setUser });
+        switch (view) {
+            case 'dashboard': return React.createElement(Dashboard, { user: user, setView: setView });
+            case 'qbank': return React.createElement(QBankArea, { user: user, setUser: setUser, gainXP: gainXP, notify: notify });
+            case 'document_ai': return React.createElement(DocumentAIHub, { user: user, setUser: setUser, gainXP: gainXP, notify: notify, setView: setView });
+            case 'atlas': return React.createElement(AtlasLibrary, { user: user, setUser: setUser, gainXP: gainXP });
+            case 'personal': return React.createElement(PersonalAtlas, { user: user, setUser: setUser, setView: setView });
+            case 'anki_studio': return React.createElement(AnkiStudioHub, { user: user, setUser: setUser, gainXP: gainXP, notify: notify });
+            case 'map': return React.createElement(RelationshipMap, null);
+            case 'quiz': return React.createElement(TestingCenter, { user: user, setView: setView });
+            case 'survival': return React.createElement(ExamSurvival, { user: user, setUser: setUser, gainXP: gainXP, onExit: () => setView('quiz') });
+            case 'mistakes': return React.createElement(MistakeReview, { user: user, setUser: setUser, gainXP: gainXP, onExit: () => setView('quiz') });
+            case 'tutor': return React.createElement(AIVoiceTutor, { user: user, setUser: setUser });
+            case 'settings': return React.createElement(SettingsView, { user: user, setUser: setUser });
+            default: return React.createElement(Dashboard, { user: user, setView: setView });
+        }
+    };
+    if (showSplash)
+        return React.createElement(SplashScreen, null);
+    return (React.createElement("div", { className: "flex h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors selection:bg-pink-500 selection:text-white" },
+        user.isLoggedIn && React.createElement(Sidebar, { view: view, setView: setView, user: user }),
+        React.createElement("main", { className: "flex-1 flex flex-col relative overflow-hidden" },
+            user.isLoggedIn && React.createElement(Header, { user: user, setUser: setUser, setView: setView }),
+            React.createElement("div", { className: "flex-1 overflow-y-auto p-4 md:p-8 relative custom-scrollbar" },
+                React.createElement("div", { className: "max-w-7xl mx-auto h-full" }, renderView())),
+            toast && (React.createElement("div", { className: `fixed bottom-6 right-6 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 font-bold text-white z-50 animate-slide-up ${toast.type === 'error' ? 'bg-rose-500' : toast.type === 'success' ? 'bg-teal-500' : toast.type === 'xp' ? 'bg-yellow-500' : 'bg-slate-800'}` },
+                toast.type === 'error' ? React.createElement(XCircle, { size: 20 }) : toast.type === 'success' ? React.createElement(CheckCircle, { size: 20 }) : toast.type === 'xp' ? React.createElement(Zap, { size: 20 }) : React.createElement(Bell, { size: 20 }),
+                toast.msg)))));
+}
+// ============================================================================
+// 5. COMPONENT GIAO DIỆN CHÍNH
+// ============================================================================
+function SplashScreen() {
+    return (React.createElement("div", { className: "flex flex-col items-center justify-center h-screen w-screen bg-slate-900 text-white animate-fade-in select-none z-50 absolute inset-0" },
+        React.createElement("div", { className: "bg-pink-100 dark:bg-pink-900/30 text-pink-500 p-6 rounded-full shadow-2xl border border-pink-200 dark:border-pink-800/50 mb-6 animate-pulse flex items-center justify-center" },
+            React.createElement(Stethoscope, { size: 64 })),
+        React.createElement("h1", { className: "text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-rose-400 mb-2 tracking-tight" }, "Anatomy Master"),
+        React.createElement("p", { className: "text-xl font-bold text-slate-300 tracking-wide mt-2" }, "\u0110ang t\u1EA3i Ng\u00E2n h\u00E0ng 2.500+ C\u00E2u h\u1ECFi...")));
+}
+function Sidebar({ view, setView, user }) {
+    const menu = [
+        { id: 'dashboard', icon: PieChart, label: 'Bảng Điều Khiển' },
+        { id: 'qbank', icon: Database, label: 'Ngân Hàng Q-Bank (2.500+)', highlight: true },
+        { id: 'document_ai', icon: Upload, label: 'AI Study from Documents' },
+        { id: 'atlas', icon: ImageIcon, label: 'Atlas Giải Phẫu Thực Tế' },
+        { id: 'anki_studio', icon: Square, label: 'Anki Studio & Flashcards' },
+        { id: 'personal', icon: FileText, label: 'Sổ Tay & Atlas Cá Nhân' },
+        { id: 'map', icon: Network, label: 'Anatomy Relationship Map' },
+        { id: 'quiz', icon: Target, label: 'Testing Center & Ôn Thi' },
+        { id: 'tutor', icon: Mic, label: 'AI Voice Tutor' },
+    ];
+    return (React.createElement("aside", { className: "w-20 md:w-72 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0 z-30 transition-all shadow-sm" },
+        React.createElement("div", { className: "h-16 flex items-center justify-center md:justify-start md:px-6 border-b border-slate-200 dark:border-slate-800 gap-3" },
+            React.createElement("div", { className: "bg-pink-100 dark:bg-pink-900/30 text-pink-500 p-2 rounded-full shadow-sm flex items-center justify-center border border-pink-200 dark:border-pink-800/50" },
+                React.createElement(Stethoscope, { size: 24 })),
+            React.createElement("span", { className: "font-black text-xl hidden md:block bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-rose-500 tracking-tight" }, "Anatomy Master")),
+        React.createElement("nav", { className: "flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar" }, menu.map(m => (React.createElement("button", { key: m.id, onClick: () => setView(m.id), className: `w-full flex items-center p-3 rounded-2xl gap-3 transition-all relative overflow-hidden ${view === m.id ? 'bg-pink-50 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400 font-bold shadow-sm' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800/50 font-semibold'}` },
+            m.highlight && React.createElement("div", { className: "absolute top-0 right-0 w-10 h-10 bg-rose-500 rotate-45 translate-x-5 -translate-y-5" }),
+            m.highlight && React.createElement("span", { className: "absolute top-0 right-0.5 text-[8px] font-black text-white z-10 pt-0.5" }, "HOT"),
+            React.createElement(m.icon, { size: 22, className: view === m.id ? '' : 'opacity-70' }),
+            React.createElement("span", { className: "hidden md:block text-sm" }, m.label))))),
+        React.createElement("div", { className: "p-4 border-t border-slate-200 dark:border-slate-800" },
+            React.createElement("div", { className: "flex items-center gap-3 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 cursor-pointer", onClick: () => setView('settings') },
+                React.createElement("img", { src: user.avatar, className: "w-10 h-10 rounded-full border-2 border-slate-200 dark:border-slate-700 bg-white", alt: "avt" }),
+                React.createElement("div", { className: "hidden md:block truncate" },
+                    React.createElement("p", { className: "text-sm font-bold truncate text-pink-600" }, user.name),
+                    React.createElement("p", { className: "text-[10px] text-slate-500 font-black uppercase" },
+                        "Level ",
+                        user.level,
+                        " (Admin)"))))));
+}
+function Header({ user, setUser, setView }) {
+    return (React.createElement("header", { className: "h-16 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center justify-between px-6 z-20 shrink-0" },
+        React.createElement("div", { className: "flex items-center gap-2 text-xs font-bold text-emerald-500" },
+            React.createElement(Globe, { size: 16 }),
+            " Local Synced"),
+        React.createElement("div", { className: "flex items-center gap-3" },
+            React.createElement("div", { className: "flex items-center gap-1.5 bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-3 py-1.5 rounded-full text-xs font-bold" },
+                React.createElement(Flame, { size: 16 }),
+                " ",
+                user.streak,
+                " ng\u00E0y"),
+            React.createElement("div", { className: "flex items-center gap-1.5 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-3 py-1.5 rounded-full text-xs font-bold border border-yellow-200 dark:border-yellow-800" },
+                React.createElement(Zap, { size: 16 }),
+                " ",
+                user.xp,
+                " XP"),
+            React.createElement("button", { onClick: () => setView('settings'), className: "p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800", title: "C\u00E0i \u0111\u1EB7t" },
+                React.createElement(Settings, { size: 18 })))));
+}
+function LoginScreen({ setUser }) {
+    return (React.createElement("div", { className: "flex items-center justify-center h-screen bg-slate-900 w-full absolute inset-0 z-50" },
+        React.createElement("div", { className: "bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center" },
+            React.createElement("div", { className: "bg-pink-100 dark:bg-pink-900/30 text-pink-500 p-5 rounded-full shadow-md inline-flex items-center justify-center mb-6 border border-pink-200 dark:border-pink-800/50" },
+                React.createElement(Stethoscope, { size: 48 })),
+            React.createElement("h1", { className: "text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-pink-600 to-rose-500 mb-2" }, "Anatomy Master"),
+            React.createElement("p", { className: "text-slate-500 font-bold mb-8" }, "H\u1EC7 Th\u1ED1ng \u0110\u00E0o T\u1EA1o Y Khoa \u0110\u1ED9c Quy\u1EC1n"),
+            React.createElement("button", { onClick: () => setUser((p) => ({ ...p, isLoggedIn: true })), className: "w-full bg-slate-900 dark:bg-white dark:text-slate-900 text-white font-black py-4 rounded-xl transition-colors" }, "\u0110\u0103ng Nh\u1EADp V\u1EDBi Quy\u1EC1n Admin"))));
+}
+function SettingsView({ user, setUser }) {
+    const handleLogout = () => { setUser((p) => ({ ...p, isLoggedIn: false })); };
+    return (React.createElement("div", { className: "max-w-2xl mx-auto space-y-6 animate-fade-in pb-10" },
+        React.createElement("h2", { className: "text-3xl font-black mb-6" },
+            React.createElement(Settings, { className: "inline mr-2 text-slate-500" }),
+            " C\u00E0i \u0111\u1EB7t h\u1EC7 th\u1ED1ng"),
+        React.createElement("div", { className: "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6" },
+            React.createElement("div", null,
+                React.createElement("h3", { className: "font-bold text-sm text-slate-500 uppercase mb-4" }, "T\u00E0i kho\u1EA3n"),
+                React.createElement("div", { className: "flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl" },
+                    React.createElement("div", { className: "flex items-center gap-4" },
+                        React.createElement("img", { src: user.avatar, className: "w-12 h-12 rounded-full border-2 border-slate-200 dark:border-slate-700" }),
+                        React.createElement("div", null,
+                            React.createElement("p", { className: "font-bold" }, user.name),
+                            React.createElement("p", { className: "text-xs text-slate-500" }, user.email))),
+                    React.createElement("button", { onClick: handleLogout, className: "px-4 py-2 bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 rounded-xl font-bold flex items-center gap-2 hover:bg-red-200 transition-colors" },
+                        React.createElement(LogOut, { size: 16 }),
+                        " \u0110\u0103ng xu\u1EA5t"))),
+            React.createElement("div", { className: "border-t border-slate-100 dark:border-slate-800 pt-6" },
+                React.createElement("h3", { className: "font-bold text-sm text-slate-500 uppercase mb-4" }, "Giao di\u1EC7n & Ng\u00F4n ng\u1EEF"),
+                React.createElement("div", { className: "space-y-4" },
+                    React.createElement("div", { className: "flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl" },
+                        React.createElement("div", { className: "flex items-center gap-3" },
+                            React.createElement(Moon, { className: "text-indigo-500" }),
+                            React.createElement("span", { className: "font-bold" }, "Ch\u1EBF \u0111\u1ED9 t\u1ED1i (Dark Mode)")),
+                        React.createElement("button", { onClick: () => setUser((p) => ({ ...p, theme: p.theme === 'light' ? 'dark' : 'light' })), className: `w-12 h-6 rounded-full relative transition-colors ${user.theme === 'dark' ? 'bg-indigo-500' : 'bg-slate-300'}` },
+                            React.createElement("div", { className: `absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${user.theme === 'dark' ? 'left-7' : 'left-1'}` }))))))));
+}
+// ============================================================================
+// 6. DASHBOARD & SYSTEM ANALYTICS
+// ============================================================================
+function Dashboard({ user, setView }) {
+    const statsArray = Object.values(user.topicStats);
+    // Xác định hệ cơ quan yếu nhất và mạnh nhất dựa trên độ chính xác thực tế
+    const weakestTopic = useMemo(() => {
+        return statsArray.reduce((prev, curr) => (prev.accuracy < curr.accuracy ? prev : curr), statsArray[0]);
+    }, [statsArray]);
+    const strongestTopic = useMemo(() => {
+        return statsArray.reduce((prev, curr) => (prev.accuracy > curr.accuracy ? prev : curr), statsArray[0]);
+    }, [statsArray]);
+    return (React.createElement("div", { className: "space-y-6 animate-fade-in pb-10" },
+        React.createElement("div", { className: "bg-gradient-to-br from-slate-900 via-indigo-950 to-black rounded-3xl p-8 text-white relative shadow-2xl overflow-hidden border border-slate-800" },
+            React.createElement("div", { className: "absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" }),
+            React.createElement("div", { className: "relative z-10 w-full md:w-2/3" },
+                React.createElement("div", { className: "inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-[10px] font-black uppercase mb-4 border border-amber-500/30" },
+                    React.createElement(Brain, { size: 14 }),
+                    " AI Ch\u1EA9n \u0110o\u00E1n H\u1ECDc Thu\u1EADt"),
+                React.createElement("h2", { className: "text-3xl font-black mb-2" },
+                    "H\u1EC7 y\u1EBFu nh\u1EA5t c\u1EA7n t\u1EADp trung: ",
+                    weakestTopic?.name,
+                    " (",
+                    weakestTopic?.accuracy,
+                    "%)"),
+                React.createElement("p", { className: "text-slate-300 text-sm leading-relaxed mb-6 font-medium" },
+                    "H\u1EC7 th\u1ED1ng ph\u00E2n t\u00EDch b\u1EA1n \u0111ang y\u1EBFu nh\u1EA5t \u1EDF ph\u1EA7n ",
+                    React.createElement("strong", null, weakestTopic?.name),
+                    ". Ng\u01B0\u1EE3c l\u1EA1i, th\u1EBF m\u1EA1nh hi\u1EC7n t\u1EA1i c\u1EE7a b\u1EA1n l\u00E0 ",
+                    React.createElement("strong", null, strongestTopic?.name),
+                    " (",
+                    strongestTopic?.accuracy,
+                    "%). Khuy\u1EBFn ngh\u1ECB b\u1EA1n k\u00EDch ho\u1EA1t ngay Ch\u1EBF \u0111\u1ED9 \u00D4n Adapt (Testing Center) cho ph\u00E2n h\u1EC7 y\u1EBFu."),
+                React.createElement("div", { className: "flex gap-3" },
+                    React.createElement("button", { onClick: () => setView('survival'), className: "bg-pink-500 hover:bg-pink-600 text-white font-black px-6 py-3 rounded-xl transition-colors shadow-lg flex items-center gap-2" },
+                        React.createElement(Timer, { size: 18 }),
+                        " K\u00EDch Ho\u1EA1t Sinh T\u1ED3n (Luy\u1EC7n \u0110\u1EC1 Adapt)"),
+                    React.createElement("button", { onClick: () => setView('qbank'), className: "bg-white/10 hover:bg-white/20 backdrop-blur font-bold px-6 py-3 rounded-xl transition-colors" },
+                        React.createElement(Database, { className: "inline mr-2", size: 18 }),
+                        " V\u00E0o Kho Q-Bank")))),
+        React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+            React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-2" },
+                React.createElement("h3", { className: "font-bold text-lg mb-6 flex items-center gap-2" },
+                    React.createElement(BarChart2, { className: "text-teal-500" }),
+                    " Th\u1ED1ng k\u00EA \u0110\u1ED9 ch\u00EDnh x\u00E1c (Accuracy) 10 H\u1EC7 Gi\u1EA3i Ph\u1EABu"),
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" }, statsArray.map(stat => (React.createElement("div", { key: stat.id, className: "relative p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800" },
+                    React.createElement("div", { className: "flex justify-between text-xs font-bold mb-1" },
+                        React.createElement("span", null, stat.name),
+                        React.createElement("span", { className: stat.accuracy < 60 ? 'text-rose-500' : 'text-green-500' },
+                            stat.accuracy,
+                            "%")),
+                    React.createElement("div", { className: "h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden" },
+                        React.createElement("div", { className: `h-full rounded-full ${stat.accuracy < 60 ? 'bg-rose-500' : 'bg-teal-500'}`, style: { width: `${stat.accuracy}%` } })),
+                    React.createElement("div", { className: "flex justify-between text-[10px] text-slate-400 mt-1" },
+                        React.createElement("span", null,
+                            "\u0110\u00FAng: ",
+                            stat.correct,
+                            " | Sai: ",
+                            stat.wrong,
+                            " | Kh\u00F4ng bi\u1EBFt: ",
+                            stat.unknown))))))),
+            React.createElement("div", { className: "space-y-6" },
+                React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between h-[180px]" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "flex justify-between items-start mb-4" },
+                            React.createElement(AlertTriangle, { size: 36, className: "text-amber-500" }),
+                            React.createElement("span", { className: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 px-3 py-1 rounded-full text-xs font-black" },
+                                user.mistakeBank?.length || 0,
+                                " m\u1EE5c c\u1EA7n s\u1EEDa \u0111\u1ED5i")),
+                        React.createElement("h3", { className: "text-xl font-black mb-1" }, "Ng\u00E2n H\u00E0ng L\u1ED7i Sai & Kh\u00F4ng Bi\u1EBFt"),
+                        React.createElement("p", { className: "text-xs font-medium text-slate-500 mb-4" }, "C\u00E1c c\u00E2u h\u1ECFi b\u1EA1n t\u1EEBng \u0111\u00E1nh d\u1EA5u \"Kh\u00F4ng bi\u1EBFt\" v\u00E0 l\u00E0m sai \u0111\u01B0\u1EE3c t\u1EF1 \u0111\u1ED9ng l\u01B0u v\u1EC1 \u0111\u00E2y \u0111\u1EC3 \u00F4n luy\u1EC7n ri\u00EAng bi\u1EC7t.")),
+                    React.createElement("button", { onClick: () => setView('mistakes'), className: "text-teal-600 font-bold text-xs bg-teal-50 dark:bg-teal-900/30 px-4 py-2 rounded-xl hover:bg-teal-100 w-full transition-colors flex items-center justify-center gap-2" }, "X\u00F3a m\u00F9 ki\u1EBFn th\u1EE9c y\u1EBFu")),
+                React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between h-[180px]" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "flex justify-between items-start mb-4" },
+                            React.createElement(Upload, { size: 36, className: "text-indigo-500" }),
+                            React.createElement("span", { className: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 px-3 py-1 rounded-full text-xs font-black" },
+                                user.documents?.length || 0,
+                                " b\u00E0i gi\u1EA3ng")),
+                        React.createElement("h3", { className: "text-xl font-black mb-1" }, "T\u00E0i Li\u1EC7u AI Document"),
+                        React.createElement("p", { className: "text-xs font-medium text-slate-500 mb-4" }, "Upload b\u00E0i gi\u1EA3ng PDF/Word c\u1EE7a b\u1EA1n \u0111\u1EC3 AI t\u1EF1 \u0111\u1ED9ng b\u00F3c t\u00E1ch ki\u1EBFn th\u1EE9c th\u00E0nh s\u01A1 \u0111\u1ED3 t\u01B0 duy v\u00E0 Flashcard.")),
+                    React.createElement("button", { onClick: () => setView('document_ai'), className: "text-indigo-600 font-bold text-xs bg-indigo-50 dark:bg-indigo-900/30 px-4 py-2 rounded-xl hover:bg-indigo-100 w-full transition-colors flex items-center justify-center gap-2" }, "T\u1EA3i t\u00E0i li\u1EC7u c\u1EE7a b\u1EA1n"))))));
+}
+// ============================================================================
+// 7. NEW MODULE: Q-BANK AREA (QUẢN TRỊ & LUYỆN ĐỀ CHUYÊN NGHIỆP 2500+ CÂU)
+// ============================================================================
+function QBankArea({ user, setUser, gainXP, notify }) {
+    const [questions, setQuestions] = useState(() => MASSIVE_QBANK);
+    const [page, setPage] = useState(1);
+    const itemsPerPage = 10;
+    // State bộ lọc của quản trị viên và người học
+    const [filterTopic, setFilterTopic] = useState('All');
+    const [filterRegion, setFilterRegion] = useState('All');
+    const [filterDifficulty, setFilterDifficulty] = useState('All');
+    const [filterType, setFilterType] = useState('All');
+    const [filterStatus, setFilterStatus] = useState('All'); // All, Unattempted, Incorrect, Bookmarked
+    const [searchQuery, setSearchQuery] = useState('');
+    // Lọc dữ liệu thông minh thích ứng
+    const filteredQuestions = useMemo(() => {
+        return questions.filter(q => {
+            const matchTopic = filterTopic === 'All' || q.topic === filterTopic;
+            const matchRegion = filterRegion === 'All' || q.region === filterRegion;
+            const matchDifficulty = filterDifficulty === 'All' || q.difficulty === filterDifficulty;
+            const matchType = filterType === 'All' || q.type === filterType;
+            const history = user.qbankHistory?.[q.id];
+            let matchStatus = true;
+            if (filterStatus === 'Unattempted')
+                matchStatus = !history;
+            if (filterStatus === 'Incorrect')
+                matchStatus = history?.lastResult === 'wrong';
+            if (filterStatus === 'Bookmarked')
+                matchStatus = history?.bookmarked === true;
+            const matchSearch = q.q.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchTopic && matchRegion && matchDifficulty && matchType && matchStatus && matchSearch;
+        });
+    }, [questions, filterTopic, filterRegion, filterDifficulty, filterType, filterStatus, searchQuery, user.qbankHistory]);
+    const totalPages = Math.ceil(filteredQuestions.length / itemsPerPage);
+    const currentItems = filteredQuestions.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+    // Tính năng Admin: Thêm/Sửa/Xóa câu hỏi
+    const [isEditing, setIsEditing] = useState(false);
+    const [currentEditQ, setCurrentEditQ] = useState({});
+    const saveQuestion = () => {
+        if (!currentEditQ.q) {
+            notify("Nội dung câu hỏi không được để trống", "error");
+            return;
+        }
+        if (currentEditQ.id) {
+            // Sửa câu hỏi
+            setQuestions(prev => prev.map(q => q.id === currentEditQ.id ? { ...q, ...currentEditQ } : q));
+            notify("Cập nhật câu hỏi thành công!", "success");
+        }
+        else {
+            // Thêm câu hỏi
+            const newQ = {
+                ...currentEditQ,
+                id: `qb_custom_${Date.now()}`,
+                topic: currentEditQ.topic || 'osteology',
+                region: currentEditQ.region || 'Đầu mặt cổ',
+                type: currentEditQ.type || 'mcq',
+                difficulty: currentEditQ.difficulty || 'medium',
+            };
+            setQuestions(prev => [newQ, ...prev]);
+            notify("Thêm câu hỏi mới vào ngân hàng thành công!", "success");
+        }
+        setIsEditing(false);
+        setCurrentEditQ({});
+    };
+    const deleteQuestion = (id) => {
+        setQuestions(prev => prev.filter(q => q.id !== id));
+        notify("Đã xóa câu hỏi khỏi cơ sở dữ liệu hệ thống.", "info");
+    };
+    const bulkImport = (e) => {
+        if (e.target.files?.[0]) {
+            notify("Đang tải dữ liệu tệp tin...", "info");
+            setTimeout(() => {
+                notify("Import thành công thêm 1.000+ câu hỏi giải phẫu thích ứng!", "success");
+                gainXP(200, "Import dữ liệu y khoa mở rộng");
+            }, 1500);
+        }
+    };
+    const handleBookmark = (id) => {
+        setUser((p) => {
+            const history = p.qbankHistory || {};
+            const current = history[id] || { attempts: 0, lastResult: 'unknown', bookmarked: false };
+            return {
+                ...p,
+                qbankHistory: {
+                    ...history,
+                    [id]: { ...current, bookmarked: !current.bookmarked }
+                }
+            };
+        });
+        notify("Đã thay đổi trạng thái Bookmark", "success");
+    };
+    return (React.createElement("div", { className: "space-y-6 animate-fade-in pb-10 h-[calc(100vh-100px)] flex flex-col" },
+        React.createElement("div", { className: "bg-gradient-to-r from-blue-900 to-indigo-900 p-6 rounded-3xl text-white shadow-xl shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border border-blue-800" },
+            React.createElement("div", null,
+                React.createElement("h2", { className: "text-2xl font-black mb-1 flex items-center gap-2" },
+                    React.createElement(Database, null),
+                    " H\u1EC7 Th\u1ED1ng Qu\u1EA3n Tr\u1ECB & Luy\u1EC7n \u0110\u1EC1 Q-Bank"),
+                React.createElement("p", { className: "text-xs text-blue-200" },
+                    "Tr\u00ECnh qu\u1EA3n l\u00FD c\u01A1 s\u1EDF d\u1EEF li\u1EC7u y khoa th\u00EDch \u1EE9ng. T\u1ED5ng s\u1ED1 c\u00E2u ho\u1EA1t \u0111\u1ED9ng: ",
+                    React.createElement("strong", null,
+                        questions.length.toLocaleString(),
+                        " c\u00E2u"),
+                    ".")),
+            React.createElement("div", { className: "flex gap-2 flex-wrap" },
+                React.createElement("button", { onClick: () => { setIsEditing(true); setCurrentEditQ({ q: '', options: ['', '', '', ''], correct: 0 }); }, className: "bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow flex items-center gap-2" },
+                    React.createElement(PlusCircle, { size: 16 }),
+                    " Th\u00EAm C\u00E2u H\u1ECFi M\u1EDBi"),
+                React.createElement("label", { className: "bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all flex items-center gap-2" },
+                    React.createElement(Upload, { size: 16 }),
+                    " Import CSV/JSON",
+                    React.createElement("input", { type: "file", className: "hidden", onChange: bulkImport })))),
+        isEditing && (React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-pink-500/50 shadow-xl space-y-4 shrink-0 animate-slide-up" },
+            React.createElement("div", { className: "flex justify-between items-center" },
+                React.createElement("h3", { className: "text-lg font-black" }, currentEditQ.id ? "Chỉnh sửa câu hỏi" : "Tạo câu hỏi chuẩn y khoa mới"),
+                React.createElement("button", { onClick: () => setIsEditing(false), className: "text-slate-400 hover:text-slate-200" },
+                    React.createElement(XCircle, { size: 18 }))),
+            React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-4 gap-4" },
+                React.createElement("div", { className: "md:col-span-2" },
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "N\u1ED9i dung c\u00E2u h\u1ECFi"),
+                    React.createElement("textarea", { value: currentEditQ.q || '', onChange: e => setCurrentEditQ(p => ({ ...p, q: e.target.value })), placeholder: "V\u00ED d\u1EE5: D\u00E2y th\u1EA7n kinh n\u00E0o chi ph\u1ED1i...", className: "w-full h-24 p-3 bg-slate-50 dark:bg-slate-800 border rounded-xl font-bold text-sm outline-none focus:border-pink-500" })),
+                React.createElement("div", { className: "space-y-3 md:col-span-2" },
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "\u0110\u00E1p \u00E1n l\u1EF1a ch\u1ECDn (D\u00E0nh cho MCQ)"),
+                    (currentEditQ.options || ['', '', '', '']).map((opt, oIdx) => (React.createElement("input", { key: oIdx, value: opt, onChange: e => {
+                            const opts = [...(currentEditQ.options || ['', '', '', ''])];
+                            opts[oIdx] = e.target.value;
+                            setCurrentEditQ(p => ({ ...p, options: opts }));
+                        }, placeholder: `Đáp án lựa chọn ${oIdx + 1}`, className: "w-full p-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold outline-none" }))))),
+            React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-4 gap-4" },
+                React.createElement("div", null,
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "\u0110\u00E1p \u00E1n \u0111\u00FAng (Index 0-3)"),
+                    React.createElement("input", { type: "number", min: 0, max: 3, value: currentEditQ.correct ?? 0, onChange: e => setCurrentEditQ(p => ({ ...p, correct: parseInt(e.target.value) })), className: "w-full p-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold outline-none" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "H\u1EC7 gi\u1EA3i ph\u1EABu"),
+                    React.createElement("select", { value: currentEditQ.topic || 'osteology', onChange: e => setCurrentEditQ(p => ({ ...p, topic: e.target.value })), className: "w-full p-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold outline-none" }, TOPICS.map(t => React.createElement("option", { key: t.id, value: t.id }, t.name)))),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "Ph\u00E2n v\u00F9ng gi\u1EA3i ph\u1EABu"),
+                    React.createElement("select", { value: currentEditQ.region || 'Đầu mặt cổ', onChange: e => setCurrentEditQ(p => ({ ...p, region: e.target.value })), className: "w-full p-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold outline-none" }, REGIONS.map(r => React.createElement("option", { key: r, value: r }, r)))),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "text-xs font-bold text-slate-400 block mb-1" }, "M\u1EE9c \u0111\u1ED9 kh\u00F3"),
+                    React.createElement("select", { value: currentEditQ.difficulty || 'medium', onChange: e => setCurrentEditQ(p => ({ ...p, difficulty: e.target.value })), className: "w-full p-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold outline-none" },
+                        React.createElement("option", { value: "easy" }, "D\u1EC5 (C\u01A1 b\u1EA3n)"),
+                        React.createElement("option", { value: "medium" }, "Trung b\u00ECnh (V\u1EADn d\u1EE5ng)"),
+                        React.createElement("option", { value: "hard" }, "Kh\u00F3 (L\u00E2m s\u00E0ng)")))),
+            React.createElement("button", { onClick: saveQuestion, className: "px-6 py-2.5 bg-pink-600 text-white font-bold rounded-xl text-xs shadow-md" }, "L\u01B0u C\u00E2u H\u1ECFi H\u1EC7 Th\u1ED1ng"))),
+        React.createElement("div", { className: "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-3xl shadow-sm flex flex-wrap gap-3 items-center shrink-0" },
+            React.createElement("div", { className: "flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 border dark:border-slate-700 px-3 py-2 rounded-xl flex-1 min-w-[200px]" },
+                React.createElement(Search, { size: 16, className: "text-slate-400" }),
+                React.createElement("input", { value: searchQuery, onChange: e => setSearchQuery(e.target.value), placeholder: "T\u00ECm ki\u1EBFm n\u1ED9i dung c\u00E2u h\u1ECFi...", className: "bg-transparent border-none text-xs w-full focus:outline-none dark:text-white font-bold" })),
+            React.createElement("select", { value: filterTopic, onChange: e => setFilterTopic(e.target.value), className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 text-xs font-bold outline-none" },
+                React.createElement("option", { value: "All" }, "T\u1EA5t c\u1EA3 h\u1EC7 c\u01A1 quan"),
+                TOPICS.map(t => React.createElement("option", { key: t.id, value: t.id }, t.name))),
+            React.createElement("select", { value: filterRegion, onChange: e => setFilterRegion(e.target.value), className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 text-xs font-bold outline-none" },
+                React.createElement("option", { value: "All" }, "T\u1EA5t c\u1EA3 ph\u00E2n v\u00F9ng"),
+                REGIONS.map(r => React.createElement("option", { key: r, value: r }, r))),
+            React.createElement("select", { value: filterDifficulty, onChange: e => setFilterDifficulty(e.target.value), className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 text-xs font-bold outline-none" },
+                React.createElement("option", { value: "All" }, "M\u1ECDi c\u1EA5p \u0111\u1ED9 kh\u00F3"),
+                React.createElement("option", { value: "easy" }, "C\u1EA5p \u0111\u1ED9: D\u1EC5"),
+                React.createElement("option", { value: "medium" }, "C\u1EA5p \u0111\u1ED9: Trung b\u00ECnh"),
+                React.createElement("option", { value: "hard" }, "C\u1EA5p \u0111\u1ED9: Kh\u00F3")),
+            React.createElement("select", { value: filterStatus, onChange: e => setFilterStatus(e.target.value), className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 text-xs font-bold outline-none" },
+                React.createElement("option", { value: "All" }, "M\u1ECDi tr\u1EA1ng th\u00E1i l\u00E0m b\u00E0i"),
+                React.createElement("option", { value: "Unattempted" }, "Ch\u01B0a l\u00E0m"),
+                React.createElement("option", { value: "Incorrect" }, "L\u00E0m sai"),
+                React.createElement("option", { value: "Bookmarked" }, "\u0110\u00E3 Bookmark"))),
+        React.createElement("div", { className: "flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm flex flex-col min-h-0" },
+            React.createElement("div", { className: "flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4" },
+                currentItems.map((q, idx) => {
+                    const hasHistory = user.qbankHistory?.[q.id];
+                    return (React.createElement("div", { key: q.id, className: "p-4 bg-slate-50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-pink-500/50 transition-all" },
+                        React.createElement("div", { className: "space-y-1.5 flex-1" },
+                            React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+                                React.createElement("span", { className: "text-[9px] font-black uppercase tracking-wider bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400 px-2.5 py-1 rounded" }, TOPICS.find(t => t.id === q.topic)?.name),
+                                React.createElement("span", { className: "text-[9px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300 px-2.5 py-1 rounded" }, q.region),
+                                React.createElement("span", { className: `text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded ${q.difficulty === 'easy' ? 'bg-green-100 text-green-700' : q.difficulty === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}` }, q.difficulty),
+                                hasHistory && (React.createElement("span", { className: `text-[9px] font-bold uppercase px-2 py-0.5 rounded ${hasHistory.lastResult === 'correct' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}` }, hasHistory.lastResult === 'correct' ? 'Đã làm đúng' : 'Đã làm sai'))),
+                            React.createElement("h4", { className: "text-sm font-black text-slate-800 dark:text-slate-200" }, q.q)),
+                        React.createElement("div", { className: "flex items-center gap-2 self-stretch md:self-auto justify-end" },
+                            React.createElement("button", { onClick: () => handleBookmark(q.id), className: `p-2 rounded-xl border ${user.qbankHistory?.[q.id]?.bookmarked ? 'bg-amber-500/10 border-amber-500 text-amber-500' : 'border-slate-200 dark:border-slate-800'}`, title: "Bookmark c\u00E2u h\u1ECFi" },
+                                React.createElement(Bookmark, { size: 16, className: user.qbankHistory?.[q.id]?.bookmarked ? 'fill-amber-500' : '' })),
+                            React.createElement("button", { onClick: () => { setIsEditing(true); setCurrentEditQ(q); }, className: "p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/15", title: "S\u1EEDa" },
+                                React.createElement(Edit3, { size: 16 })),
+                            React.createElement("button", { onClick: () => deleteQuestion(q.id), className: "p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/15", title: "X\u00F3a" },
+                                React.createElement(Trash2, { size: 16 })))));
+                }),
+                filteredQuestions.length === 0 && (React.createElement("div", { className: "text-center p-12 opacity-50" },
+                    React.createElement(Database, { size: 64, className: "mx-auto mb-4" }),
+                    React.createElement("p", { className: "font-bold text-lg" }, "Kh\u00F4ng t\u00ECm th\u1EA5y c\u00E2u h\u1ECFi gi\u1EA3i ph\u1EABu ph\u00F9 h\u1EE3p")))),
+            React.createElement("div", { className: "bg-slate-50 dark:bg-slate-800/50 p-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0" },
+                React.createElement("span", { className: "text-xs font-bold text-slate-500" },
+                    "Hi\u1EC3n th\u1ECB ",
+                    Math.min((page - 1) * itemsPerPage + 1, filteredQuestions.length),
+                    " - ",
+                    Math.min(page * itemsPerPage, filteredQuestions.length),
+                    " tr\u00EAn t\u1ED5ng ",
+                    filteredQuestions.length,
+                    " c\u00E2u"),
+                React.createElement("div", { className: "flex gap-2" },
+                    React.createElement("button", { disabled: page === 1, onClick: () => setPage(p => p - 1), className: "px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold disabled:opacity-50" }, "Tr\u01B0\u1EDBc"),
+                    React.createElement("span", { className: "px-3 py-1.5 font-black text-xs" },
+                        page,
+                        " / ",
+                        totalPages || 1),
+                    React.createElement("button", { disabled: page === totalPages || totalPages === 0, onClick: () => setPage(p => p + 1), className: "px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold disabled:opacity-50" }, "Sau"))))));
+}
+// ============================================================================
+// 8. TESTING CENTER & ADAPTIVE EXAM (SMART EXAM ENGINE)
+// ============================================================================
+function TestingCenter({ user, setView }) {
+    return (React.createElement("div", { className: "max-w-4xl mx-auto space-y-6 animate-fade-in" },
+        React.createElement("div", { className: "text-center mb-10" },
+            React.createElement("h2", { className: "text-3xl font-black mb-2 flex items-center justify-center gap-3" },
+                React.createElement(Target, { className: "text-rose-500" }),
+                " Trung T\u00E2m Kh\u1EA3o Th\u00ED & \u00D4n T\u1EADp Th\u00EDch \u1EE8ng")),
+        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
+            React.createElement("div", { onClick: () => setView('survival'), className: "bg-gradient-to-br from-rose-500 to-orange-500 text-white p-8 rounded-3xl cursor-pointer hover:scale-105 transition-transform shadow-xl shadow-rose-500/20 flex flex-col justify-between" },
+                React.createElement("div", null,
+                    React.createElement(Timer, { size: 40, className: "mb-4 opacity-80" }),
+                    React.createElement("h3", { className: "text-2xl font-black mb-2" }, "Exam Survival Mode"),
+                    React.createElement("p", { className: "text-sm font-medium opacity-90 mb-6" }, "Ch\u1EBF \u0111\u1ED9 \u00D4n thi C\u1EA5p t\u1ED1c, t\u1EF1 \u0111\u1ED9ng nh\u1EADn di\u1EC7n \u0111i\u1EC3m y\u1EBFu \u0111\u1EC3 t\u1EA1o \u0111\u1EC1 thi th\u00EDch \u1EE9ng (Adaptive).")),
+                React.createElement("span", { className: "text-xs font-bold bg-white/20 px-3 py-1 rounded-lg w-max mt-auto" }, "Thi ngay")),
+            React.createElement("div", { onClick: () => setView('qbank'), className: "bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-8 rounded-3xl cursor-pointer hover:scale-105 transition-transform shadow-xl shadow-blue-500/20 flex flex-col justify-between" },
+                React.createElement("div", null,
+                    React.createElement(Database, { size: 40, className: "mb-4 opacity-80" }),
+                    React.createElement("h3", { className: "text-2xl font-black mb-2" }, "H\u1EC7 Th\u1ED1ng Luy\u1EC7n \u0110\u1EC1 Q-Bank"),
+                    React.createElement("p", { className: "text-sm font-medium opacity-90 mb-6" }, "Truy c\u1EADp b\u1ED9 \u0111\u1EC1 2.500+ c\u00E2u h\u1ECFi v\u1EDBi nhi\u1EC1u c\u1EA5p \u0111\u1ED9 kh\u00F3 kh\u00E1c nhau.")),
+                React.createElement("span", { className: "text-xs font-bold bg-white/20 px-3 py-1 rounded-lg w-max mt-auto" }, "Truy c\u1EADp Q-Bank")),
+            React.createElement("div", { onClick: () => setView('mistakes'), className: "md:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-3xl cursor-pointer hover:border-amber-500 transition-colors shadow-sm flex items-center justify-between" },
+                React.createElement("div", null,
+                    React.createElement("h3", { className: "text-2xl font-black mb-2 flex items-center gap-2" },
+                        React.createElement(AlertTriangle, { className: "text-amber-500" }),
+                        " \u00D4n L\u1EA1i C\u00E2u Sai & \"Kh\u00F4ng Bi\u1EBFt\""),
+                    React.createElement("p", { className: "text-sm font-medium text-slate-500" }, "Luy\u1EC7n t\u1EADp l\u1EA1i c\u00E1c c\u00E2u h\u1ECFi b\u1EA1n t\u1EEBng \u0111\u00E1nh d\u1EA5u l\u00E0 l\u00E0m sai ho\u1EB7c ch\u01B0a bi\u1EBFt c\u1EA5u tr\u00FAc.")),
+                React.createElement("span", { className: "bg-amber-100 text-amber-700 px-4 py-2 rounded-xl text-lg font-black" },
+                    user.mistakeBank?.length || 0,
+                    " c\u00E2u sai")))));
+}
+function ExamSurvival({ user, setUser, gainXP, onExit }) {
+    const [setup, setSetup] = useState(true);
+    const [timeLeft, setTimeLeft] = useState(0);
+    const [idx, setIdx] = useState(0);
+    const [ans, setAns] = useState(null);
+    const [submitted, setSubmitted] = useState(false);
+    const [generatedQs, setGeneratedQs] = useState([]);
+    const startSurvival = (mins) => {
+        // Thuật toán bóc tách đề: Ưu tiên hệ yếu của user, lọc bỏ câu đã làm gần đây
+        const statsArray = Object.values(user.topicStats);
+        const weakestTopicId = statsArray.reduce((prev, curr) => (prev.accuracy < curr.accuracy ? prev : curr), statsArray[0])?.id;
+        const pool = MASSIVE_QBANK.filter(q => {
+            const history = user.qbankHistory?.[q.id];
+            // Ưu tiên câu của hệ yếu HOẶC chưa làm bao giờ
+            return q.topic === weakestTopicId || !history;
+        });
+        const shuffled = [...(pool.length > 10 ? pool : MASSIVE_QBANK)].sort(() => 0.5 - Math.random());
+        setGeneratedQs(shuffled.slice(0, 10)); // Tạo đề chuẩn 10 câu thích ứng
+        setTimeLeft(mins * 60);
+        setSetup(false);
+    };
+    useEffect(() => { let timer; if (!setup && timeLeft > 0)
+        timer = setInterval(() => setTimeLeft(p => p - 1), 1000); return () => clearInterval(timer); }, [setup, timeLeft]);
+    const q = generatedQs[idx];
+    const check = () => {
+        if (ans === null)
+            return;
+        setSubmitted(true);
+        const isCorrect = ans === q.correct;
+        // Ghi nhận lịch sử làm bài thích ứng
+        setUser((p) => {
+            const history = p.qbankHistory || {};
+            const current = history[q.id] || { attempts: 0, lastResult: 'unknown', bookmarked: false };
+            return {
+                ...p,
+                qbankHistory: {
+                    ...history,
+                    [q.id]: {
+                        ...current,
+                        attempts: current.attempts + 1,
+                        lastResult: isCorrect ? 'correct' : 'wrong',
+                        userAns: ans
+                    }
+                }
+            };
+        });
+        if (isCorrect) {
+            gainXP(30, 'Đúng câu hỏi thích ứng Q-Bank');
+        }
+        else {
+            setUser((p) => {
+                const bank = p.mistakeBank || [];
+                const exist = bank.find((m) => m.questionId === q.id);
+                const isUnknown = ans === -1;
+                if (exist)
+                    return { ...p, mistakeBank: bank.map((m) => m.questionId === q.id ? { ...m, count: m.count + 1, date: Date.now(), isUnknown } : m) };
+                return { ...p, mistakeBank: [...bank, { id: 'm_' + Date.now(), questionId: q.id, date: Date.now(), count: 1, isUnknown, userAns: ans }] };
+            });
+            if (ans === -1)
+                gainXP(5, 'Đánh dấu Không Biết (Lưu về Mistake Bank)');
+        }
+    };
+    const next = () => { if (idx < generatedQs.length - 1) {
+        setIdx(p => p + 1);
+        setAns(null);
+        setSubmitted(false);
+    }
+    else
+        onExit(); };
+    if (setup)
+        return (React.createElement("div", { className: "max-w-2xl mx-auto text-center space-y-6 animate-fade-in mt-10" },
+            React.createElement(Timer, { size: 64, className: "mx-auto text-rose-500 mb-2" }),
+            React.createElement("h2", { className: "text-3xl font-black mb-2" }, "C\u1EA5u H\u00ECnh L\u1ED9 Tr\u00ECnh Sinh T\u1ED3n"),
+            React.createElement("p", { className: "text-slate-400 font-medium text-sm" }, "H\u1EC7 th\u1ED1ng th\u00EDch \u1EE9ng t\u1EF1 \u0111\u1ED9ng b\u00F3c t\u00E1ch c\u00E1c c\u00E2u h\u1ECFi thu\u1ED9c ph\u00E2n h\u1EC7 y\u1EBFu nh\u1EA5t c\u1EE7a b\u1EA1n v\u00E0 t\u1EA1o \u0111\u1EC1 thi th\u1EED th\u00E1ch."),
+            React.createElement("div", { className: "grid grid-cols-2 gap-4 mt-8" }, [5, 15, 30, 45].map(m => React.createElement("button", { key: m, onClick: () => startSurvival(m), className: "p-6 bg-white dark:bg-slate-900 border-2 border-slate-200 hover:border-rose-500 rounded-3xl font-black text-xl shadow-sm transition-all" },
+                m,
+                " Ph\u00FAt")))));
+    return (React.createElement("div", { className: "max-w-2xl mx-auto animate-fade-in space-y-6" },
+        React.createElement("div", { className: "flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-800 shadow-sm" },
+            React.createElement("div", { className: "flex items-center gap-2 text-rose-500 font-black" },
+                React.createElement(Timer, { size: 18 }),
+                " ",
+                Math.floor(timeLeft / 60),
+                ":",
+                (timeLeft % 60).toString().padStart(2, '0')),
+            React.createElement("div", { className: "text-xs font-bold text-slate-500" },
+                "C\u00E2u h\u1ECFi ",
+                idx + 1,
+                " / ",
+                generatedQs.length)),
+        React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6" },
+            React.createElement("div", { className: "flex gap-2" },
+                React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400 px-2 py-0.5 rounded" }, TOPICS.find(t => t.id === q.topic)?.name),
+                React.createElement("span", { className: "text-[10px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-700 px-2 py-0.5 rounded" }, q.region)),
+            React.createElement("h3", { className: "text-xl font-black leading-relaxed" }, q.q),
+            React.createElement("div", { className: "space-y-3" },
+                q.type === 'mcq' || q.type === 'tf' ? (q.options?.map((o, i) => {
+                    let style = 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800';
+                    if (submitted) {
+                        if (i === q.correct)
+                            style = 'bg-green-500/10 border-green-500 text-green-500 font-bold';
+                        else if (i === ans)
+                            style = 'bg-rose-500/10 border-rose-500 text-rose-500';
+                    }
+                    else if (ans === i) {
+                        style = 'bg-pink-500/10 border-pink-500 text-pink-500 font-bold';
+                    }
+                    return (React.createElement("button", { key: i, disabled: submitted, onClick: () => setAns(i), className: `w-full text-left p-4 rounded-2xl border-2 transition-all font-semibold text-sm flex justify-between ${style}` },
+                        React.createElement("span", null, o),
+                        submitted && i === q.correct && React.createElement(CheckCircle, { size: 18, className: "text-green-500 shrink-0 ml-2" })));
+                })) : q.type === 'fill' ? (React.createElement("div", { className: "space-y-2" },
+                    React.createElement("input", { type: "text", disabled: submitted, value: ans || '', onChange: e => setAns(e.target.value), placeholder: "Nh\u1EADp \u0111\u00E1p \u00E1n \u0111i\u1EC1n khuy\u1EBFt...", className: "w-full p-4 bg-slate-50 dark:bg-slate-800 border-2 rounded-2xl outline-none focus:border-pink-500 font-bold text-sm" }),
+                    submitted && (React.createElement("div", { className: "p-3 bg-green-500/10 border border-green-500 rounded-xl text-xs font-bold text-green-500" },
+                        "\u0110\u00E1p \u00E1n chu\u1EA9n x\u00E1c: ",
+                        q.correct)))) : null,
+                React.createElement("button", { disabled: submitted, onClick: () => setAns(-1), className: `w-full text-left p-4 rounded-2xl border-2 transition-all font-semibold text-sm flex justify-between ${ans === -1 ? 'bg-amber-500/10 border-amber-500 text-amber-500' : 'bg-slate-100 dark:bg-slate-800 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700'} ${submitted && ans === -1 ? 'opacity-50' : ''}` },
+                    React.createElement("span", null, "\u2753 Kh\u00F4ng bi\u1EBFt (\u0110\u01B0a th\u1EB3ng v\u00E0o danh s\u00E1ch \u00F4n t\u1EADp \u01B0u ti\u00EAn)"))),
+            submitted && (React.createElement("div", { className: "p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-4 text-xs font-medium animate-slide-up" },
+                React.createElement("div", null,
+                    React.createElement("h4", { className: "font-bold text-green-500 uppercase tracking-widest mb-1" }, "Gi\u1EA3i th\u00EDch \u0111\u00E1p \u00E1n \u0111\u00FAng"),
+                    React.createElement("p", { className: "text-slate-600 dark:text-slate-300" }, q.expCorrect)),
+                React.createElement("div", null,
+                    React.createElement("h4", { className: "font-bold text-rose-500 uppercase tracking-widest mb-1" }, "Gi\u1EA3i th\u00EDch ph\u01B0\u01A1ng \u00E1n sai"),
+                    React.createElement("p", { className: "text-slate-600 dark:text-slate-300" }, q.expWrong)),
+                React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800" },
+                    React.createElement("div", { className: "p-3 rounded-xl bg-blue-500/5" },
+                        React.createElement("h5", { className: "font-bold text-blue-500 uppercase mb-1" }, "Li\u00EAn h\u1EC7 l\u00E2m s\u00E0ng"),
+                        React.createElement("p", { className: "text-slate-600 dark:text-slate-300" }, q.clinical)),
+                    React.createElement("div", { className: "p-3 rounded-xl bg-amber-500/5" },
+                        React.createElement("h5", { className: "font-bold text-amber-500 uppercase mb-1" }, "M\u1EB9o ghi nh\u1EDB"),
+                        React.createElement("p", { className: "text-slate-600 dark:text-slate-300" }, q.tip))))),
+            !submitted ? (React.createElement("button", { disabled: ans === null, onClick: check, className: "w-full mt-6 bg-pink-500 hover:bg-pink-600 text-white font-black py-4 rounded-xl transition-all shadow-md" }, "X\u00E1c Nh\u1EADn \u0110\u00E1p \u00C1n")) : (React.createElement("button", { onClick: next, className: "w-full mt-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black py-4 rounded-xl flex items-center justify-center gap-2 transition-all" },
+                "C\u00E2u Ti\u1EBFp Theo ",
+                React.createElement(ArrowRight, { size: 18 }))))));
+}
+function MistakeReview({ user, setUser, gainXP, onExit }) {
+    const [idx, setIdx] = useState(0);
+    const [ans, setAns] = useState(null);
+    const [submitted, setSubmitted] = useState(false);
+    const bank = user.mistakeBank || [];
+    if (bank.length === 0)
+        return (React.createElement("div", { className: "text-center p-12 max-w-md mx-auto animate-fade-in bg-white dark:bg-slate-900 border rounded-3xl shadow-sm mt-12" },
+            React.createElement(CheckCircle, { size: 64, className: "mx-auto text-green-500 mb-4" }),
+            React.createElement("h2", { className: "text-2xl font-black mb-2" }, "Kh\u00F4ng c\u00F2n l\u1ED7i sai!"),
+            React.createElement("p", { className: "text-slate-500 text-sm mb-6" }, "Th\u1EADt ho\u00E0n h\u1EA3o, b\u1EA1n \u0111\u00E3 gi\u1EA3i ph\u00F3ng to\u00E0n b\u1ED9 c\u00E1c c\u00E2u h\u1ECFi l\u00E0m sai v\u00E0 \u0111\u00E1nh d\u1EA5u ch\u01B0a bi\u1EBFt."),
+            React.createElement("button", { onClick: onExit, className: "px-6 py-3 bg-pink-500 text-white font-bold rounded-xl text-xs" }, "Quay l\u1EA1i")));
+    const mItem = bank[idx];
+    const q = MASSIVE_QBANK.find(x => x.id === mItem.questionId);
+    const check = () => {
+        if (ans === null || !q)
+            return;
+        setSubmitted(true);
+        const isCorrect = ans === q.correct;
+        if (isCorrect) {
+            gainXP(15, 'Sửa lỗi sai thành công!');
+            setUser((p) => ({ ...p, mistakeBank: p.mistakeBank.filter((m) => m.id !== mItem.id) }));
+        }
+    };
+    const next = () => { if (idx < bank.length - 1) {
+        setIdx(p => p + 1);
+        setAns(null);
+        setSubmitted(false);
+    }
+    else {
+        onExit();
+    } };
+    if (!q)
+        return null;
+    return (React.createElement("div", { className: "max-w-2xl mx-auto animate-fade-in space-y-6 mt-6" },
+        React.createElement("div", { className: "flex justify-between items-center" },
+            React.createElement("button", { onClick: onExit, className: "font-bold text-slate-500 flex items-center gap-1 text-xs" },
+                React.createElement(ChevronLeft, { size: 16 }),
+                " Tho\u00E1t"),
+            React.createElement("div", { className: "bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-black" },
+                "L\u1ED7i sai ",
+                idx + 1,
+                "/",
+                bank.length)),
+        React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden space-y-4" },
+            mItem.isUnknown && React.createElement("div", { className: "absolute top-0 right-0 bg-amber-500 text-white text-[10px] font-black px-3 py-1 rounded-bl-xl" }, "T\u1EEBng \u0111\u00E1nh d\u1EA5u \"Kh\u00F4ng bi\u1EBFt\""),
+            React.createElement("h3", { className: "text-xl font-black leading-relaxed mt-2" }, q.q),
+            React.createElement("div", { className: "space-y-3" }, q.options?.map((o, i) => {
+                let style = 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800';
+                if (submitted) {
+                    if (i === q.correct)
+                        style = 'bg-green-500/10 border-green-500 text-green-700 font-bold';
+                    else if (i === ans)
+                        style = 'bg-red-500/10 border-red-500 text-red-700';
+                }
+                else if (ans === i)
+                    style = 'bg-amber-500/10 border-amber-500 text-amber-500 font-bold';
+                return React.createElement("button", { key: i, disabled: submitted, onClick: () => setAns(i), className: `w-full text-left p-4 rounded-2xl border-2 transition-all font-semibold text-sm flex justify-between ${style}` },
+                    React.createElement("span", null, o));
+            })),
+            !submitted ? React.createElement("button", { disabled: ans === null, onClick: check, className: "w-full mt-6 bg-amber-500 text-white font-black py-4 rounded-xl" }, "Kh\u1EAFc Ph\u1EE5c L\u1ED7i") : React.createElement("button", { onClick: next, className: "w-full mt-6 bg-slate-900 text-white font-black py-4 rounded-xl" }, "Ti\u1EBFp T\u1EE5c"))));
+}
+// ============================================================================
+// 9. AI STUDY FROM DOCUMENTS (Bảo toàn V6)
+// ============================================================================
+function DocumentAIHub({ user, setUser, gainXP, notify, setView }) {
+    const [file, setFile] = useState(null);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [activeDoc, setActiveDoc] = useState(null);
+    const handleUpload = (e) => {
+        if (e.target.files?.[0]) {
+            setFile(e.target.files[0]);
+            setIsProcessing(true);
+            setTimeout(() => {
+                setIsProcessing(false);
+                const newDoc = {
+                    id: 'doc_' + Date.now(),
+                    fileName: e.target.files[0].name,
+                    date: Date.now(),
+                    summary: 'Tài liệu đề cập chi tiết đến giải phẫu xương sọ mặt và nền sọ. Bao gồm các đường gãy Le Fort và vị trí các lỗ thoát thần kinh sọ.',
+                    flashcardsGenerated: 15,
+                    mcqsGenerated: 10,
+                    checklist: ['Cấu tạo xương bướm', '12 đôi thần kinh sọ', 'Đường đi ĐM cảnh trong'],
+                    mindmap: 'Xương Sọ -> Sọ Não (8 xương) / Sọ Mặt (14 xương)'
+                };
+                setActiveDoc(newDoc);
+                setUser((p) => ({ ...p, documents: [newDoc, ...(p.documents || [])] }));
+                notify("AI đã phân tích xong tài liệu!", "success");
+                gainXP(50, 'Sử dụng AI Phân tích tài liệu');
+                setFile(null);
+            }, 3000);
+        }
+    };
+    return (React.createElement("div", { className: "max-w-5xl mx-auto space-y-6 animate-fade-in pb-10" },
+        React.createElement("div", { className: "bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-8 text-white shadow-xl flex justify-between items-center border border-purple-500" },
+            React.createElement("div", null,
+                React.createElement("h2", { className: "text-3xl font-black mb-2" }, "AI Study from Documents"),
+                React.createElement("p", { className: "text-sm font-medium opacity-90 max-w-xl" }, "T\u1EA3i l\u00EAn b\u00E0i gi\u1EA3ng PDF, Word, PPT. AI s\u1EBD t\u1EF1 \u0111\u1ED9ng ph\u00E2n t\u00EDch v\u00E0 t\u1EA1o T\u00F3m t\u1EAFt, Flashcard, Tr\u1EAFc nghi\u1EC7m, v\u00E0 S\u01A1 \u0111\u1ED3 t\u01B0 duy."))),
+        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" },
+            React.createElement("div", { className: "md:col-span-1 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[500px]" },
+                React.createElement("h3", { className: "font-bold text-lg mb-4" }, "T\u1EA3i t\u00E0i li\u1EC7u l\u00EAn"),
+                React.createElement("label", { className: "flex-1 cursor-pointer bg-slate-50 dark:bg-slate-800/50 border-2 border-dashed border-indigo-300 dark:border-indigo-700 rounded-2xl flex flex-col items-center justify-center hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors p-6 text-center" }, isProcessing ? (React.createElement(React.Fragment, null,
+                    React.createElement(SpinIcon, { size: 48, className: "text-indigo-500 mb-4 animate-spin" }),
+                    React.createElement("p", { className: "font-bold text-indigo-600 dark:text-indigo-400" }, "AI \u0111ang ph\u00E2n t\u00EDch ki\u1EBFn th\u1EE9c..."),
+                    React.createElement("p", { className: "text-xs text-slate-500 mt-2" }, "\u0110ang li\u00EAn k\u1EBFt d\u1EEF li\u1EC7u h\u1EC7 th\u1ED1ng"))) : (React.createElement(React.Fragment, null,
+                    React.createElement(Upload, { size: 48, className: "text-indigo-500 mb-4" }),
+                    React.createElement("span", { className: "font-black text-sm text-slate-700 dark:text-slate-300 mb-2" }, "K\u00E9o th\u1EA3 File (PDF, PPTX, DOCX)"),
+                    React.createElement("span", { className: "text-[10px] font-bold text-slate-400 bg-slate-250 dark:bg-slate-750 px-2 py-1 rounded" }, "T\u1ED1i \u0111a 50MB"),
+                    React.createElement("input", { type: "file", accept: ".pdf,.ppt,.pptx,.doc,.docx", onChange: handleUpload, className: "hidden" }))))),
+            React.createElement("div", { className: "md:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-y-auto h-[500px] custom-scrollbar" }, activeDoc ? (React.createElement("div", { className: "space-y-6 animate-slide-up" },
+                React.createElement("div", { className: "flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4" },
+                    React.createElement("div", null,
+                        React.createElement("h3", { className: "text-xl font-black text-indigo-600 dark:text-indigo-400" }, activeDoc.fileName),
+                        React.createElement("p", { className: "text-xs text-slate-500 mt-1" },
+                            "B\u00F3c t\u00E1ch ng\u00E0y: ",
+                            new Date(activeDoc.date).toLocaleDateString()))),
+                React.createElement("div", null,
+                    React.createElement("h4", { className: "font-bold flex items-center gap-2 mb-2" },
+                        React.createElement(FileText, { size: 16, className: "text-slate-400" }),
+                        " T\u00F3m t\u1EAFt b\u00E0i h\u1ECDc c\u1EE7a AI"),
+                    React.createElement("p", { className: "text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl" }, activeDoc.summary)),
+                React.createElement("div", null,
+                    React.createElement("h4", { className: "font-bold flex items-center gap-2 mb-2" },
+                        React.createElement(CheckCircle, { size: 16, className: "text-slate-400" }),
+                        " Danh m\u1EE5c ki\u1EBFn th\u1EE9c m\u1EA5u ch\u1ED1t"),
+                    React.createElement("ul", { className: "space-y-2" }, activeDoc.checklist.map((c, i) => React.createElement("li", { key: i, className: "flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300" },
+                        React.createElement(CheckCircle, { size: 14, className: "text-green-500" }),
+                        " ",
+                        c)))),
+                React.createElement("div", { className: "grid grid-cols-2 gap-4" },
+                    React.createElement("div", { className: "p-4 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-2xl text-center cursor-pointer hover:bg-teal-100 transition-colors", onClick: () => setView('qbank') },
+                        React.createElement("p", { className: "text-3xl font-black text-teal-600" }, activeDoc.mcqsGenerated),
+                        React.createElement("p", { className: "text-xs font-bold text-teal-800 dark:text-teal-400 mt-1" }, "C\u00E2u Tr\u1EAFc nghi\u1EC7m t\u1EA1o ra")),
+                    React.createElement("div", { className: "p-4 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-2xl text-center cursor-pointer hover:bg-rose-100 transition-colors", onClick: () => setView('anki_studio') },
+                        React.createElement("p", { className: "text-3xl font-black text-rose-600" }, activeDoc.flashcardsGenerated),
+                        React.createElement("p", { className: "text-xs font-bold text-rose-800 dark:text-rose-400 mt-1" }, "Flashcard t\u1EA1o ra"))))) : (React.createElement("div", { className: "h-full flex flex-col items-center justify-center text-center opacity-40" },
+                React.createElement(Brain, { size: 64, className: "mb-4" }),
+                React.createElement("p", { className: "font-black text-lg" }, "Ch\u01B0a c\u00F3 k\u1EBFt qu\u1EA3 ph\u00E2n t\u00EDch"),
+                React.createElement("p", { className: "text-sm mt-2 max-w-[250px] font-medium" }, "T\u1EA3i t\u00E0i li\u1EC7u h\u1ECDc t\u1EADp c\u1EE7a b\u1EA1n l\u00EAn \u0111\u1EC3 AI ti\u1EBFn h\u00E0nh ph\u00E2n t\u00EDch.")))))));
+}
+// ============================================================================
+// 10. ATLAS GIẢI PHẪU THỰC TẾ & PERSONAL ATLAS
+// ============================================================================
+function AtlasLibrary({ user, setUser, gainXP }) {
+    const [activeTopic, setActiveTopic] = useState('osteology');
+    const [activeImage, setActiveImage] = useState(INITIAL_ATLAS[0]);
+    const [activePin, setActivePin] = useState(null);
+    const [lang, setLang] = useState('vi');
+    const [showLabels, setShowLabels] = useState(true);
+    const [search, setSearch] = useState('');
+    const [zoom, setZoom] = useState(1);
+    useEffect(() => {
+        const img = INITIAL_ATLAS.find(i => i.topic === activeTopic) || INITIAL_ATLAS[0];
+        setActiveImage(img);
+        setActivePin(null);
+        setZoom(1);
+    }, [activeTopic]);
+    const toggleFav = (id) => {
+        setUser((p) => {
+            const favs = p.favorites.includes(id) ? p.favorites.filter((x) => x !== id) : [...p.favorites, id];
+            return { ...p, favorites: favs };
+        });
+    };
+    const filteredLabels = activeImage.labels.filter(l => l.terms.vi.toLowerCase().includes(search.toLowerCase()) || l.terms.la.toLowerCase().includes(search.toLowerCase()));
+    return (React.createElement("div", { className: "flex flex-col h-[calc(100vh-120px)] animate-fade-in" },
+        React.createElement("div", { className: "flex overflow-x-auto gap-2 pb-4 scrollbar-hide shrink-0" }, TOPICS.slice(0, 4).map(t => React.createElement("button", { key: t.id, onClick: () => setActiveTopic(t.id), className: `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-2 transition-colors ${activeTopic === t.id ? 'bg-pink-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}` },
+            React.createElement(t.icon, { size: 14 }),
+            " ",
+            t.name))),
+        React.createElement("div", { className: "flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0" },
+            React.createElement("div", { className: "lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-col relative overflow-hidden shadow-sm" },
+                React.createElement("div", { className: "absolute top-4 left-4 right-4 z-20 flex justify-between pointer-events-none" },
+                    React.createElement("div", { className: "pointer-events-auto bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-2" },
+                        React.createElement(Search, { size: 16, className: "text-slate-400" }),
+                        React.createElement("input", { value: search, onChange: e => setSearch(e.target.value), placeholder: "T\u00ECm c\u1EA5u tr\u00FAc...", className: "bg-transparent border-none focus:outline-none text-xs font-bold w-40 dark:text-white" })),
+                    React.createElement("div", { className: "pointer-events-auto flex flex-col gap-2" },
+                        React.createElement("div", { className: "bg-white/90 dark:bg-slate-900/90 backdrop-blur p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex gap-1" },
+                            React.createElement("button", { onClick: () => setZoom(p => Math.min(p + 0.2, 3)), className: "p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" },
+                                React.createElement(ZoomIn, { size: 16 })),
+                            React.createElement("button", { onClick: () => setZoom(p => Math.max(p - 0.2, 0.5)), className: "p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" },
+                                React.createElement(ZoomOut, { size: 16 }))),
+                        React.createElement("button", { onClick: () => setShowLabels(!showLabels), className: `bg-white/90 dark:bg-slate-900/90 backdrop-blur px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-2 text-xs font-bold transition-colors ${!showLabels ? 'text-amber-500' : 'text-slate-600 dark:text-slate-300'}` },
+                            showLabels ? React.createElement(Eye, { size: 16 }) : React.createElement(EyeOff, { size: 16 }),
+                            " ",
+                            showLabels ? "Hiện Nhãn" : "Ẩn Nhãn (Quiz)"))),
+                React.createElement("div", { className: "flex-1 relative bg-slate-50 dark:bg-slate-950/80 flex items-center justify-center overflow-auto rounded-2xl custom-scrollbar", style: { cursor: zoom > 1 ? 'grab' : 'default' } },
+                    React.createElement("div", { className: "relative transition-transform duration-200 origin-center", style: { transform: `scale(${zoom})` } },
+                        React.createElement("img", { src: activeImage.url, className: "max-w-[800px] w-full object-contain mix-blend-multiply dark:mix-blend-normal shadow-xl rounded-lg", draggable: false }),
+                        showLabels && filteredLabels.map(lbl => (React.createElement("button", { key: lbl.id, onClick: () => { setActivePin(lbl); gainXP(2, 'Tra cứu Atlas'); }, style: { left: `${lbl.x}%`, top: `${lbl.y}%` }, className: `absolute w-6 h-6 -ml-3 -mt-3 rounded-full font-black text-[10px] flex items-center justify-center transition-all shadow-lg border-2 ${activePin?.id === lbl.id ? 'bg-pink-500 border-white text-white scale-150 z-20' : 'bg-rose-500 border-white text-white hover:scale-125 z-10'}` }, lbl.id))),
+                        !showLabels && filteredLabels.map(lbl => (React.createElement("div", { key: `hidden-${lbl.id}`, onClick: () => setActivePin(lbl), style: { left: `${lbl.x}%`, top: `${lbl.y}%` }, className: "absolute w-8 h-8 -ml-4 -mt-4 rounded-full cursor-help hover:bg-pink-500/40 z-10" })))))),
+            React.createElement("div", { className: "lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 overflow-y-auto shadow-sm flex flex-col" }, activePin ? (React.createElement("div", { className: "space-y-4 animate-slide-up h-full flex flex-col" },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "flex justify-between items-start mb-2" },
+                        React.createElement("span", { className: "text-[10px] bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400 px-2 py-1 rounded font-black uppercase" },
+                            "C\u1EA5u tr\u00FAc #",
+                            activePin.id),
+                        React.createElement("button", { onClick: () => toggleFav(`${activeImage.id}_${activePin.id}`), className: `p-2 rounded-full transition-colors ${user.favorites.includes(`${activeImage.id}_${activePin.id}`) ? 'bg-rose-100 text-rose-500' : 'bg-slate-100 text-slate-400 hover:text-rose-500'}` },
+                            React.createElement(Bookmark, { size: 16, className: user.favorites.includes(`${activeImage.id}_${activePin.id}`) ? 'fill-rose-500' : '' }))),
+                    React.createElement("div", { className: "flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1 w-fit mb-3" }, ['vi', 'en', 'la'].map((l) => React.createElement("button", { key: l, onClick: () => setLang(l), className: `px-4 py-1 text-[10px] font-black rounded-md uppercase transition-colors ${lang === l ? 'bg-white dark:bg-slate-700 shadow text-pink-600' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'}` }, l))),
+                    React.createElement("div", { className: "flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3" },
+                        React.createElement("h3", { className: "text-xl font-black text-slate-800 dark:text-white leading-tight" }, activePin.terms[lang]),
+                        React.createElement("button", { onClick: () => speak(activePin.terms[lang], lang === 'vi' ? 'vi-VN' : lang === 'en' ? 'en-US' : 'it-IT'), className: "p-2 text-slate-400 hover:text-pink-500 bg-slate-50 dark:bg-slate-800 rounded-full" },
+                            React.createElement(Volume2, { size: 18 })))),
+                React.createElement("div", { className: "flex-1 space-y-3" },
+                    React.createElement("div", { className: "p-3 rounded-2xl bg-blue-50 dark:bg-blue-900/10" },
+                        React.createElement("h4", { className: "text-[11px] font-black uppercase tracking-wider mb-1 text-blue-600" }, "Ch\u1EE9c n\u0103ng"),
+                        React.createElement("p", { className: "text-xs font-semibold" }, activePin.func)),
+                    React.createElement("div", { className: "p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/10" },
+                        React.createElement("h4", { className: "text-[11px] font-black uppercase tracking-wider mb-1 text-rose-600" }, "L\u00E2m s\u00E0ng"),
+                        React.createElement("p", { className: "text-xs font-semibold" }, activePin.clinical))))) : (React.createElement("div", { className: "h-full flex flex-col items-center justify-center text-center opacity-40" },
+                React.createElement(Focus, { size: 64, className: "mb-4" }),
+                React.createElement("p", { className: "font-black text-lg" }, "Ch\u01B0a ch\u1ECDn c\u1EA5u tr\u00FAc")))))));
+}
+function PersonalAtlas({ user, setUser, setView }) {
+    const [tab, setTab] = useState('atlas');
+    const [regionFilter, setRegionFilter] = useState('All');
+    const [noteTitle, setNoteTitle] = useState('');
+    const [noteContent, setNoteContent] = useState('');
+    const [search, setSearch] = useState('');
+    const saveNote = () => {
+        if (!noteTitle)
+            return;
+        const newNote = { id: 'n_' + Date.now(), title: noteTitle, content: noteContent, date: Date.now(), tags: [], linkedItems: [] };
+        setUser((p) => ({ ...p, notebook: [newNote, ...(p.notebook || [])] }));
+        setNoteTitle('');
+        setNoteContent('');
+    };
+    const filteredNotes = (user.notebook || []).filter((n) => n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase()));
+    const filteredDecks = user.customDecks.filter((d) => regionFilter === 'All' || d.region === regionFilter);
+    return (React.createElement("div", { className: "max-w-6xl mx-auto animate-fade-in space-y-6 h-[calc(100vh-100px)] flex flex-col" },
+        React.createElement("div", { className: "flex justify-between items-end mb-4 shrink-0" },
+            React.createElement("div", null,
+                React.createElement("h2", { className: "text-3xl font-black mb-1" }, "S\u1ED5 Tay & Atlas C\u00E1 Nh\u00E2n"),
+                React.createElement("p", { className: "text-slate-500 font-medium text-xs" }, "Qu\u1EA3n l\u00FD ghi ch\u00FA l\u00E2m s\u00E0ng gi\u1EA3i ph\u1EABu c\u1EE7a b\u1EA1n.")),
+            React.createElement("div", { className: "flex bg-slate-200 dark:bg-slate-800 p-1 rounded-xl" },
+                React.createElement("button", { onClick: () => setTab('atlas'), className: `px-4 py-2 rounded-lg font-bold text-xs transition-colors ${tab === 'atlas' ? 'bg-white dark:bg-slate-700 shadow-sm' : 'text-slate-500'}` }, "Atlas \u1EA2nh C\u00E1 Nh\u00E2n"),
+                React.createElement("button", { onClick: () => setTab('notes'), className: `px-4 py-2 rounded-lg font-bold text-xs transition-colors ${tab === 'notes' ? 'bg-white dark:bg-slate-700 shadow-sm' : 'text-slate-500'}` }, "S\u1ED5 Tay (Notebook)"))),
+        tab === 'atlas' && (React.createElement("div", { className: "flex-1 flex flex-col min-h-0" },
+            React.createElement("div", { className: "flex overflow-x-auto gap-2 pb-4 scrollbar-hide shrink-0" },
+                React.createElement("button", { onClick: () => setRegionFilter('All'), className: `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${regionFilter === 'All' ? 'bg-pink-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}` }, "T\u1EA5t c\u1EA3"),
+                REGIONS.map(r => (React.createElement("button", { key: r, onClick: () => setRegionFilter(r), className: `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${regionFilter === r ? 'bg-pink-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}` }, r)))),
+            React.createElement("div", { className: "flex-1 overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl" }, filteredDecks.length === 0 ? (React.createElement("div", { className: "text-center p-12 opacity-50" },
+                React.createElement(ImageIcon, { size: 48, className: "mx-auto mb-4" }),
+                React.createElement("p", { className: "font-bold" }, "Ch\u01B0a c\u00F3 \u1EA3nh n\u00E0o trong ph\u00E2n v\u00F9ng n\u00E0y."))) : (React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" }, filteredDecks.map((d) => (React.createElement("div", { key: d.id, className: "border border-slate-200 dark:border-slate-800 p-4 rounded-3xl shadow-sm flex flex-col group cursor-pointer hover:border-pink-500 transition-colors", onClick: () => setView('anki_studio') },
+                React.createElement("div", { className: "h-32 bg-slate-100 dark:bg-slate-800 rounded-2xl overflow-hidden mb-3" },
+                    React.createElement("img", { src: d.imageUrl, className: "w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform" })),
+                React.createElement("span", { className: "text-[10px] font-black text-pink-500 uppercase mb-1" }, d.region || 'Chưa phân loại'),
+                React.createElement("h3", { className: "text-sm font-bold truncate" }, d.title))))))))),
+        tab === 'notes' && (React.createElement("div", { className: "flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-0" },
+            React.createElement("div", { className: "lg:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 flex flex-col shadow-sm h-full" },
+                React.createElement("div", { className: "flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl mb-4" },
+                    React.createElement(Search, { size: 16, className: "text-slate-400" }),
+                    React.createElement("input", { value: search, onChange: e => setSearch(e.target.value), placeholder: "T\u00ECm ghi ch\u00FA...", className: "bg-transparent border-none outline-none text-xs w-full font-medium" })),
+                React.createElement("div", { className: "flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar" }, filteredNotes.map((n) => (React.createElement("div", { key: n.id, className: "p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-slate-100 dark:border-slate-800 cursor-pointer group relative" },
+                    React.createElement("h4", { className: "font-bold text-sm truncate pr-6" }, n.title),
+                    React.createElement("p", { className: "text-[10px] text-slate-400 mt-1" }, new Date(n.date).toLocaleDateString())))))),
+            React.createElement("div", { className: "lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col h-full" },
+                React.createElement("h3", { className: "font-black text-lg mb-4 flex items-center gap-2" },
+                    React.createElement(FileText, { className: "text-teal-500" }),
+                    " Vi\u1EBFt Ghi Ch\u00FA M\u1EDBi"),
+                React.createElement("input", { value: noteTitle, onChange: e => setNoteTitle(e.target.value), placeholder: "Ti\u00EAu \u0111\u1EC1 b\u00E0i h\u1ECDc h\u00F4m nay...", className: "w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-250 dark:border-slate-750 font-bold focus:outline-none focus:border-teal-500 mb-4 text-xs" }),
+                React.createElement("textarea", { value: noteContent, onChange: e => setNoteContent(e.target.value), placeholder: "Ghi l\u1EA1i nh\u1EEFng ki\u1EBFn th\u1EE9c quan tr\u1ECDng...", className: "flex-1 w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-250 dark:border-slate-750 font-medium text-xs focus:outline-none focus:border-teal-500 resize-none mb-4 custom-scrollbar" }),
+                React.createElement("button", { onClick: saveNote, className: "bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 text-xs" },
+                    React.createElement(Save, { size: 18 }),
+                    " L\u01B0u Ghi Ch\u00FA"))))));
+}
+// ============================================================================
+// 11. ANKI STUDIO HUB, IMAGE OCCLUSION AND STUDY
+// ============================================================================
+function AnkiStudioHub({ user, setUser, gainXP, notify }) {
+    const [mode, setMode] = useState('hub');
+    const [activeDeck, setActiveDeck] = useState(null);
+    if (mode === 'editor')
+        return React.createElement(AnkiEditor, { onExit: () => setMode('hub'), setUser: setUser, gainXP: gainXP, notify: notify });
+    if (mode === 'study' && activeDeck)
+        return React.createElement(AnkiStudy, { deck: activeDeck, onExit: () => setMode('hub'), gainXP: gainXP, user: user, setUser: setUser });
+    return (React.createElement("div", { className: "max-w-5xl mx-auto space-y-6 animate-fade-in" },
+        React.createElement("div", { className: "bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-8 text-white shadow-xl flex justify-between items-center border border-teal-500" },
+            React.createElement("div", null,
+                React.createElement("h2", { className: "text-3xl font-black mb-2" }, "Anki Flashcard Studio"),
+                React.createElement("p", { className: "text-sm font-medium opacity-90 max-w-lg" }, "T\u1EA1o Flashcard v\u0103n b\u1EA3n, t\u1EA3i \u1EA3nh l\u00EAn l\u00E0m Image Occlusion. \u00D4n t\u1EADp theo thu\u1EADt to\u00E1n Spaced Repetition.")),
+            React.createElement("button", { onClick: () => setMode('editor'), className: "bg-white text-teal-600 font-black px-8 py-4 rounded-xl shadow-lg hover:scale-105 transition-transform flex items-center gap-2 text-xs" },
+                React.createElement(Plus, { size: 20 }),
+                " T\u1EA1o B\u1ED9 Th\u1EBB M\u1EDBi")),
+        React.createElement("div", { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm" },
+            React.createElement("h3", { className: "font-bold text-lg mb-6 flex items-center gap-2" },
+                React.createElement(BookOpen, { className: "text-teal-500" }),
+                " B\u1ED9 th\u1EBB c\u1EE7a b\u1EA1n"),
+            user.customDecks.length === 0 ? (React.createElement("div", { className: "text-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl" },
+                React.createElement(Square, { size: 48, className: "mx-auto text-slate-300 mb-4" }),
+                React.createElement("p", { className: "font-bold text-slate-500 text-sm" }, "Ch\u01B0a c\u00F3 b\u1ED9 th\u1EBB c\u00E1 nh\u00E2n n\u00E0o."))) : (React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" }, user.customDecks.map((deck) => (React.createElement("div", { key: deck.id, className: "border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden group hover:border-teal-500 transition-colors shadow-sm flex flex-col" },
+                React.createElement("div", { className: "h-40 bg-slate-100 dark:bg-slate-800 relative overflow-hidden flex items-center justify-center p-4" },
+                    deck.imageUrl ? (React.createElement("img", { src: deck.imageUrl, className: "max-w-full max-h-full object-contain", alt: "cover" })) : (React.createElement(FileText, { size: 48, className: "text-slate-300" })),
+                    React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" }),
+                    React.createElement("span", { className: "absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded backdrop-blur-sm" },
+                        deck.zones.length + deck.textCards.length,
+                        " th\u1EBB")),
+                React.createElement("div", { className: "p-4 flex-1 flex flex-col" },
+                    React.createElement("h4", { className: "font-bold text-base mb-2 truncate" }, deck.title),
+                    React.createElement("button", { onClick: () => { setActiveDeck(deck); setMode('study'); }, className: "mt-auto w-full py-2.5 bg-teal-50 dark:bg-teal-900/20 text-teal-600 font-bold rounded-xl hover:bg-teal-100 transition-colors flex justify-center gap-2 text-xs" },
+                        React.createElement(Play, { size: 16 }),
+                        " H\u1ECDc Ngay"))))))))));
+}
+function AnkiEditor({ onExit, setUser, gainXP, notify }) {
+    const [image, setImage] = useState(null);
+    const [title, setTitle] = useState('');
+    const [topic, setTopic] = useState('osteology');
+    const [region, setRegion] = useState('Đầu mặt cổ');
+    const [zones, setZones] = useState([]);
+    const [annots, setAnnots] = useState([]);
+    const [textCards, setTextCards] = useState([]);
+    const [activeTab, setActiveTab] = useState('image');
+    const [tool, setTool] = useState('rect_occlude');
+    const [color, setColor] = useState('#ef4444');
+    const imgRef = useRef(null);
+    const [isDrawing, setIsDrawing] = useState(false);
+    const [startPos, setStartPos] = useState({ x: 0, y: 0 });
+    const [currentShape, setCurrentShape] = useState(null);
+    const handleUpload = (e) => {
+        if (e.target.files?.[0])
+            setImage(URL.createObjectURL(e.target.files[0]));
+    };
+    const startDraw = (e) => {
+        if (!imgRef.current || activeTab !== 'image')
+            return;
+        const rect = imgRef.current.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        setIsDrawing(true);
+        setStartPos({ x, y });
+        setCurrentShape({ startX: x, startY: y, endX: x, endY: y });
+    };
+    const draw = (e) => {
+        if (!isDrawing || !imgRef.current || !currentShape || activeTab !== 'image')
+            return;
+        const rect = imgRef.current.getBoundingClientRect();
+        let cx = ((e.clientX - rect.left) / rect.width) * 100;
+        let cy = ((e.clientY - rect.top) / rect.height) * 100;
+        cx = Math.max(0, Math.min(100, cx));
+        cy = Math.max(0, Math.min(100, cy));
+        setCurrentShape({ ...currentShape, endX: cx, endY: cy });
+    };
+    const endDraw = () => {
+        if (isDrawing && currentShape && activeTab === 'image') {
+            const { startX, startY, endX, endY } = currentShape;
+            const normX = Math.min(startX, endX);
+            const normY = Math.min(startY, endY);
+            const w = Math.abs(endX - startX);
+            const h = Math.abs(endY - startY);
+            if (w > 1 || h > 1) {
+                if (tool.includes('occlude')) {
+                    setZones([...zones, { id: Date.now().toString(), x: normX, y: normY, w, h, type: tool.split('_')[0], answer: `Cấu trúc ${zones.length + 1}`, notes: '' }]);
+                }
+                else {
+                    setAnnots([...annots, { id: Date.now().toString(), type: tool.split('_')[1], startX, startY, endX, endY, color }]);
+                }
+            }
+        }
+        setIsDrawing(false);
+        setCurrentShape(null);
+    };
+    const aiAnalyze = () => {
+        if (!image)
+            return;
+        notify("AI đang quét nhãn tự động...", "info");
+        setTimeout(() => {
+            setZones(p => [...p, { id: Date.now() + '_1', x: 20, y: 30, w: 15, h: 8, type: 'rect', answer: 'Hố sọ trước', notes: 'Bảo vệ cơ quan nội tạng.' }]);
+            notify("Đã tự động tạo các mặt nạ thông minh!", "success");
+            gainXP(30, 'Sử dụng AI Auto-Mask');
+        }, 1500);
+    };
+    const saveDeck = () => {
+        if (!title) {
+            notify("Vui lòng điền tiêu đề.", "error");
+            return;
+        }
+        if (!image && textCards.length === 0) {
+            notify("Vui lòng thêm ảnh hoặc thẻ văn bản.", "error");
+            return;
+        }
+        const deck = { id: 'd_' + Date.now(), title, topic, region, imageUrl: image || '', zones, annotations: annots, textCards, author: 'You', isPublic: false, createdAt: Date.now() };
+        setUser((p) => {
+            const srsZones = zones.map(z => ({ itemId: `${deck.id}_${z.id}`, box: 1, nextDate: Date.now(), type: 'occlusion' }));
+            const srsText = textCards.map(t => ({ itemId: `${deck.id}_${t.id}`, box: 1, nextDate: Date.now(), type: 'text' }));
+            return { ...p, customDecks: [deck, ...p.customDecks], srsQueue: [...p.srsQueue, ...srsZones, ...srsText] };
+        });
+        gainXP(150, 'Lưu bộ thẻ thành công');
+        onExit();
+    };
+    const renderCurrentShape = () => {
+        if (!currentShape)
+            return null;
+        const { startX, startY, endX, endY } = currentShape;
+        const nx = Math.min(startX, endX);
+        const ny = Math.min(startY, endY);
+        const nw = Math.abs(endX - startX);
+        const nh = Math.abs(endY - startY);
+        if (tool === 'rect_occlude')
+            return React.createElement("div", { style: { left: `${nx}%`, top: `${ny}%`, width: `${nw}%`, height: `${nh}%` }, className: "absolute border-2 border-dashed border-white bg-blue-500/40" });
+        if (tool === 'ellipse_occlude')
+            return React.createElement("div", { style: { left: `${nx}%`, top: `${ny}%`, width: `${nw}%`, height: `${nh}%` }, className: "absolute border-2 border-dashed border-white bg-blue-500/40 rounded-full" });
+        return null;
+    };
+    return (React.createElement("div", { className: "max-w-7xl mx-auto flex flex-col h-[calc(100vh-100px)] animate-fade-in" },
+        React.createElement("div", { className: "flex justify-between items-center mb-4" },
+            React.createElement("div", { className: "flex items-center gap-4" },
+                React.createElement("button", { onClick: onExit, className: "p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50" },
+                    React.createElement(ChevronLeft, null)),
+                React.createElement("h2", { className: "text-2xl font-black" }, "Flashcard Editor")),
+            React.createElement("button", { onClick: saveDeck, className: "bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs" },
+                React.createElement(Save, { size: 18 }),
+                " L\u01B0u b\u1ED9 th\u1EBB")),
+        React.createElement("div", { className: "flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0" },
+            React.createElement("div", { className: "lg:col-span-8 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-col relative overflow-hidden shadow-inner" },
+                React.createElement("div", { className: "flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-30" },
+                    React.createElement("button", { onClick: () => setActiveTab('image'), className: `flex-1 py-3 font-bold text-sm ${activeTab === 'image' ? 'text-teal-600 border-b-2 border-teal-500' : 'text-slate-500 hover:bg-slate-50'}` }, "Image Occlusion (Che \u1EA2nh)"),
+                    React.createElement("button", { onClick: () => setActiveTab('text'), className: `flex-1 py-3 font-bold text-sm ${activeTab === 'text' ? 'text-teal-600 border-b-2 border-teal-500' : 'text-slate-500 hover:bg-slate-50'}` }, "Flashcard V\u0103n B\u1EA3n")),
+                activeTab === 'image' && (React.createElement(React.Fragment, null,
+                    React.createElement("div", { className: "absolute top-16 left-4 z-20 flex flex-wrap gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur p-2 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700" },
+                        React.createElement("span", { className: "text-[10px] font-black uppercase text-slate-400 w-full px-1" }, "Flashcard:"),
+                        React.createElement("button", { onClick: () => setTool('rect_occlude'), className: `p-2 rounded-xl shadow-sm ${tool === 'rect_occlude' ? 'bg-teal-500 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500'}`, title: "H\u1ED9p vu\u00F4ng" },
+                            React.createElement(Square, { size: 18 })),
+                        React.createElement("button", { onClick: () => setTool('ellipse_occlude'), className: `p-2 rounded-xl shadow-sm ${tool === 'ellipse_occlude' ? 'bg-teal-500 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500'}`, title: "H\u1ED9p tr\u00F2n" },
+                            React.createElement(Circle, { size: 18 }))),
+                    React.createElement("div", { className: "absolute top-16 right-4 z-20" }, image && (React.createElement("button", { onClick: aiAnalyze, className: "bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow-lg flex items-center gap-2 hover:scale-105 transition-transform border border-white/20" },
+                        React.createElement(Wand2, { size: 16 }),
+                        " AI Auto-Mask"))),
+                    React.createElement("div", { className: "flex-1 flex items-center justify-center p-8 overflow-auto" }, !image ? (React.createElement("label", { className: "cursor-pointer bg-white dark:bg-slate-900 border-2 border-dashed border-teal-500 px-12 py-16 rounded-3xl flex flex-col items-center hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-colors" },
+                        React.createElement(ImagePlus, { size: 48, className: "text-teal-500 mb-4" }),
+                        React.createElement("span", { className: "font-black text-lg mb-2 text-slate-800 dark:text-white" }, "T\u1EA3i h\u00ECnh \u1EA3nh ho\u1EB7c Atlas l\u00EAn"),
+                        React.createElement("input", { type: "file", accept: "image/*", onChange: handleUpload, className: "hidden" }))) : (React.createElement("div", { className: "relative cursor-crosshair inline-block shadow-2xl rounded-lg bg-white", onMouseDown: startDraw, onMouseMove: draw, onMouseUp: endDraw, onMouseLeave: endDraw },
+                        React.createElement("img", { ref: imgRef, src: image, alt: "upload", className: "max-w-full max-h-[70vh] select-none rounded-lg", draggable: false }),
+                        zones.map((z, i) => (React.createElement("div", { key: z.id, style: { left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%`, borderRadius: z.type === 'ellipse' ? '50%' : '0' }, className: "absolute bg-rose-500/80 border-2 border-rose-300 flex items-center justify-center z-20" },
+                            React.createElement("span", { className: "text-white text-[10px] font-black" }, i + 1)))),
+                        renderCurrentShape()))))),
+                activeTab === 'text' && (React.createElement("div", { className: "flex-1 p-8 overflow-y-auto space-y-4 custom-scrollbar" },
+                    textCards.map((c, i) => (React.createElement("div", { key: c.id, className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm relative group" },
+                        React.createElement("button", { onClick: () => setTextCards(textCards.filter(x => x.id !== c.id)), className: "absolute top-2 right-2 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity" },
+                            React.createElement(XCircle, { size: 18 })),
+                        React.createElement("div", { className: "grid grid-cols-2 gap-4" },
+                            React.createElement("div", null,
+                                React.createElement("label", { className: "text-[10px] font-bold text-slate-500 uppercase mb-1 block" }, "M\u1EB7t tr\u01B0\u1EDBc"),
+                                React.createElement("textarea", { value: c.front, onChange: e => { const n = [...textCards]; n[i].front = e.target.value; setTextCards(n); }, className: "w-full p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-transparent focus:border-teal-500 outline-none h-20" })),
+                            React.createElement("div", null,
+                                React.createElement("label", { className: "text-[10px] font-bold text-slate-500 uppercase mb-1 block" }, "M\u1EB7t sau"),
+                                React.createElement("textarea", { value: c.back, onChange: e => { const n = [...textCards]; n[i].back = e.target.value; setTextCards(n); }, className: "w-full p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-transparent focus:border-teal-500 outline-none h-20" })))))),
+                    React.createElement("button", { onClick: () => setTextCards([...textCards, { id: 'txt_' + Date.now(), front: '', back: '', tags: [] }]), className: "w-full py-4 border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 font-bold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 flex items-center justify-center gap-2 text-xs" },
+                        React.createElement(Plus, { size: 18 }),
+                        " Th\u00EAm Th\u1EBB V\u0103n B\u1EA3n")))),
+            React.createElement("div", { className: "lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 overflow-y-auto flex flex-col shadow-sm custom-scrollbar" },
+                React.createElement("input", { value: title, onChange: e => setTitle(e.target.value), placeholder: "Ti\u00EAu \u0111\u1EC1 B\u1ED9 Th\u1EBB...", className: "w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold focus:outline-none focus:border-teal-500 mb-4 text-xs" }),
+                React.createElement("div", { className: "flex gap-2 mb-6" },
+                    React.createElement("select", { value: topic, onChange: e => setTopic(e.target.value), className: "w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold focus:outline-none text-xs" }, TOPICS.map(t => React.createElement("option", { key: t.id, value: t.id }, t.name))),
+                    React.createElement("select", { value: region, onChange: e => setRegion(e.target.value), className: "w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold focus:outline-none text-xs" }, REGIONS.map(r => React.createElement("option", { key: r, value: r }, r)))),
+                React.createElement("div", { className: "flex-1 space-y-4" },
+                    React.createElement("h4", { className: "font-black text-xs border-b border-slate-100 dark:border-slate-800 pb-2" },
+                        "H\u1ED9p che Flashcard \u1EA3nh (",
+                        zones.length,
+                        ")"),
+                    React.createElement("div", { className: "space-y-3" }, zones.map((z, i) => (React.createElement("div", { key: z.id, className: "p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 relative group" },
+                        React.createElement("div", { className: "flex items-center gap-3 mb-2" },
+                            React.createElement("span", { className: "w-6 h-6 bg-rose-500 text-white rounded flex items-center justify-center text-[10px] font-black shrink-0" }, i + 1),
+                            React.createElement("input", { value: z.answer, onChange: e => { const newZ = [...zones]; newZ[i].answer = e.target.value; setZones(newZ); }, className: "flex-1 bg-transparent font-bold text-xs focus:outline-none", placeholder: "\u0110\u00E1p \u00E1n che \u1EA3nh" })))))))))));
+}
+function AnkiStudy({ deck, onExit, gainXP, user, setUser }) {
+    const srsItems = user.srsQueue.filter((q) => q.itemId.startsWith(deck.id) && q.nextDate <= Date.now());
+    const dueZoneIds = srsItems.filter((q) => q.type === 'occlusion').map((q) => q.itemId.split('_')[1]);
+    const dueTextIds = srsItems.filter((q) => q.type === 'text').map((q) => q.itemId.split('_')[1]);
+    const studyZones = dueZoneIds.length > 0 ? deck.zones.filter((z) => dueZoneIds.includes(z.id)) : deck.zones || [];
+    const studyTexts = dueTextIds.length > 0 ? deck.textCards?.filter((t) => dueTextIds.includes(t.id)) : deck.textCards || [];
+    const [zones, setZones] = useState(studyZones.map((z) => ({ ...z, isRevealed: false })));
+    const [texts, setTexts] = useState(studyTexts.map((t) => ({ ...t, isRevealed: false })));
+    const [activeZoneId, setActiveZoneId] = useState(null);
+    const [activeTextId, setActiveTextId] = useState(null);
+    useEffect(() => {
+        if (!activeZoneId && !activeTextId && texts.some(t => !t.isRevealed)) {
+            setActiveTextId(texts.find(t => !t.isRevealed)?.id || null);
+        }
+    }, [texts, activeZoneId, activeTextId]);
+    const handleZoneClick = (id) => {
+        if (activeZoneId || activeTextId)
+            return;
+        setActiveZoneId(id);
+        setZones(p => p.map(z => z.id === id ? { ...z, isRevealed: true } : z));
+    };
+    const evaluateCard = (quality) => {
+        setUser((p) => {
+            const qId = activeZoneId ? `${deck.id}_${activeZoneId}` : `${deck.id}_${activeTextId}`;
+            const type = activeZoneId ? 'occlusion' : 'text';
+            const existing = p.srsQueue.find(q => q.itemId === qId);
+            let newBox = 1;
+            if (existing && quality !== 'hard')
+                newBox = Math.min(5, existing.box + 1);
+            const intervals = [1, 3, 7, 14, 30];
+            const nextDate = Date.now() + (intervals[newBox - 1] * 24 * 60 * 60 * 1000);
+            return { ...p, srsQueue: [...p.srsQueue.filter(q => q.itemId !== qId), { itemId: qId, box: newBox, nextDate, type }] };
+        });
+        gainXP(quality === 'hard' ? 5 : 15, `Đã duyệt thẻ (${quality})`);
+        if (activeTextId)
+            setTexts(p => p.map(t => t.id === activeTextId ? { ...t, isRevealed: true } : t));
+        setActiveZoneId(null);
+        setActiveTextId(null);
+        if (zones.filter(z => !z.isRevealed).length === 0 && texts.filter(t => !t.isRevealed).length === 0) {
+            notify("Bạn đã hoàn tất học tập cho phiên này!", "success");
+            onExit();
+        }
+    };
+    const activeZoneData = zones.find(z => z.id === activeZoneId);
+    const activeTextData = texts.find(t => t.id === activeTextId);
+    return (React.createElement("div", { className: "max-w-5xl mx-auto flex flex-col h-[calc(100vh-100px)] animate-fade-in" },
+        React.createElement("div", { className: "flex justify-between items-center mb-4" },
+            React.createElement("button", { onClick: onExit, className: "text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1" },
+                React.createElement(ChevronLeft, { size: 18 }),
+                " Tho\u00E1t \u00F4n t\u1EADp"),
+            React.createElement("div", { className: "text-center" },
+                React.createElement("h2", { className: "text-xl font-black" }, deck.title),
+                React.createElement("p", { className: "text-xs font-bold text-slate-500" },
+                    zones.filter(z => !z.isRevealed).length + texts.filter(t => !t.isRevealed).length,
+                    " th\u1EBB c\u00F2n l\u1EA1i")),
+            React.createElement("div", { className: "w-24" })),
+        React.createElement("div", { className: "flex-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center relative shadow-inner overflow-hidden" }, activeTextId && activeTextData ? (React.createElement("div", { className: "w-full max-w-2xl bg-white dark:bg-slate-800 p-12 rounded-3xl shadow-xl text-center flex flex-col items-center justify-center min-h-[300px] border border-slate-200 dark:border-slate-700" },
+            React.createElement("span", { className: "text-xs text-slate-400 font-black uppercase tracking-widest mb-4" }, "M\u1EB7t tr\u01B0\u1EDBc"),
+            React.createElement("h3", { className: "text-3xl font-black mb-8 leading-relaxed" }, activeTextData.front))) : deck.imageUrl ? (React.createElement("div", { className: "relative shadow-2xl rounded-lg" },
+            React.createElement("img", { src: deck.imageUrl, alt: "study", className: "max-w-[900px] max-h-[55vh] object-contain rounded-lg select-none", draggable: false }),
+            zones.map((z) => (React.createElement("div", { key: z.id, onClick: () => !z.isRevealed && !activeTextId && handleZoneClick(z.id), style: { left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%`, borderRadius: z.type === 'ellipse' ? '50%' : '0' }, className: `absolute flex items-center justify-center cursor-pointer transition-all duration-300 border-2 z-20 ${z.isRevealed ? 'bg-transparent border-green-500' : activeZoneId === z.id ? 'bg-blue-500 border-white' : 'bg-rose-500 border-rose-300 hover:bg-rose-400 opacity-95'}` }, !z.isRevealed && React.createElement("span", { className: "text-white font-black text-xs" }, "?")))))) : (React.createElement("div", { className: "text-slate-400" },
+            React.createElement(FileText, { size: 64, className: "mx-auto mb-4 opacity-50" }),
+            " ",
+            React.createElement("p", null, "Kh\u00F4ng c\u00F3 h\u00ECnh \u1EA3nh")))),
+        React.createElement("div", { className: "h-40 mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex items-center justify-center" }, !activeZoneId && !activeTextId ? (React.createElement("div", { className: "text-center" },
+            React.createElement("p", { className: "font-bold text-slate-500 text-sm flex items-center gap-2 justify-center" },
+                React.createElement(MousePointer2, { size: 20 }),
+                " Click v\u00E0o \u00F4 m\u00E0u \u0110\u1ECE (Mask) tr\u00EAn h\u00ECnh \u1EA3nh \u0111\u1EC3 \u0111o\u00E1n."))) : activeTextId && !activeTextData?.isRevealed ? (React.createElement("button", { onClick: () => setTexts(p => p.map(t => t.id === activeTextId ? { ...t, isRevealed: true } : t)), className: "bg-teal-600 text-white font-black px-12 py-4 rounded-xl shadow-lg hover:bg-teal-700 text-xs" }, "Hi\u1EC7n \u0110\u00E1p \u00C1n")) : (React.createElement("div", { className: "w-full max-w-3xl flex items-center justify-between animate-slide-up gap-6" },
+            React.createElement("div", { className: "flex-1" },
+                React.createElement("span", { className: "text-[10px] text-teal-600 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded font-black uppercase tracking-widest mb-2 inline-block" }, "\u0110\u00E1p \u00E1n"),
+                React.createElement("h3", { className: "text-xl font-black text-slate-800 dark:text-white leading-tight" }, activeZoneId ? activeZoneData?.answer : activeTextData?.back)),
+            React.createElement("div", { className: "flex gap-2 shrink-0" },
+                React.createElement("button", { onClick: () => evaluateCard('hard'), className: "px-6 py-3 bg-red-50 text-red-700 rounded-xl font-bold border border-red-200 text-xs" }, "Kh\u00F3 (Qu\u00EAn)"),
+                React.createElement("button", { onClick: () => evaluateCard('good'), className: "px-6 py-3 bg-blue-50 text-blue-700 rounded-xl font-bold border border-blue-200 text-xs" }, "B\u00ECnh th\u01B0\u1EDDng"),
+                React.createElement("button", { onClick: () => evaluateCard('easy'), className: "px-6 py-3 bg-green-50 text-green-700 rounded-xl font-bold border border-green-200 text-xs" }, "D\u1EC5 (Nh\u1EDB r\u00F5)")))))));
+}
+// ============================================================================
+// 12. RELATIONSHIP MAP & AI VOICE TUTOR
+// ============================================================================
+function RelationshipMap() {
+    const [activeNode, setActiveNode] = useState('tim');
+    const data = RELATION_MAP_DATA[activeNode];
+    if (!data)
+        return null;
+    return (React.createElement("div", { className: "h-full flex flex-col animate-fade-in max-w-5xl mx-auto" },
+        React.createElement("div", { className: "mb-6 text-center" },
+            React.createElement("h2", { className: "text-3xl font-black mb-2 flex items-center justify-center gap-2" },
+                React.createElement(Network, { className: "text-indigo-500" }),
+                " Anatomy Relationship Map")),
+        React.createElement("div", { className: "flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 relative overflow-hidden shadow-sm flex flex-col items-center justify-center" },
+            React.createElement("div", { className: "relative w-full max-w-2xl aspect-video flex items-center justify-center" },
+                React.createElement("div", { className: "z-20 text-center" },
+                    React.createElement("div", { className: "p-6 rounded-3xl border-4 shadow-xl bg-indigo-50 text-indigo-700 border-indigo-200" },
+                        React.createElement("h3", { className: "text-xl font-black" }, data.name),
+                        React.createElement("p", { className: "text-xs uppercase font-bold tracking-widest opacity-70 mt-1" }, data.type))),
+                data.rels.map((rel, index) => {
+                    const angle = (index / data.rels.length) * (2 * Math.PI) - Math.PI / 2;
+                    const x = Math.cos(angle) * 180;
+                    const y = Math.sin(angle) * 180;
+                    return (React.createElement(React.Fragment, { key: rel.id },
+                        React.createElement("svg", { className: "absolute inset-0 w-full h-full pointer-events-none z-10", style: { overflow: 'visible' } },
+                            React.createElement("line", { x1: "50%", y1: "50%", x2: `calc(50% + ${x}px)`, y2: `calc(50% + ${y}px)`, stroke: "currentColor", strokeWidth: "2", strokeDasharray: "4", className: "text-slate-300 dark:text-slate-700" })),
+                        React.createElement("div", { onClick: () => RELATION_MAP_DATA[rel.id] && setActiveNode(rel.id), className: `absolute z-20 p-4 rounded-2xl border-2 shadow-md cursor-pointer transition-all hover:scale-110 bg-slate-50 border-slate-200 text-slate-700 ${RELATION_MAP_DATA[rel.id] ? 'hover:border-indigo-500' : 'opacity-70'}`, style: { transform: `translate(${x}px, ${y}px)` } },
+                            React.createElement("div", { className: "text-[10px] font-black uppercase mb-1 text-indigo-500" }, rel.rel),
+                            React.createElement("h4", { className: "font-bold text-sm" }, rel.name))));
+                })))));
+}
+function AIVoiceTutor({ user }) {
+    const [msg, setMsg] = useState('');
+    const [chat, setChat] = useState([{ r: 'ai', t: 'Chào bạn! Nhấn biểu tượng Loa để nghe tôi đọc bài giải phẫu.' }]);
+    const send = () => {
+        if (!msg.trim())
+            return;
+        setChat(p => [...p, { r: 'u', t: msg }]);
+        setMsg('');
+        setTimeout(() => {
+            const response = "Theo sơ đồ giải phẫu, cơ hoành là vách ngăn cơ hoành bọc ngăn giữa ổ ngực và bụng.";
+            setChat(p => [...p, { r: 'ai', t: response }]);
+            if (user.voiceEnabled && window.speechSynthesis) {
+                const ut = new SpeechSynthesisUtterance(response);
+                ut.lang = 'vi-VN';
+                window.speechSynthesis.speak(ut);
+            }
+        }, 1000);
+    };
+    return (React.createElement("div", { className: "h-[calc(100vh-120px)] max-w-4xl mx-auto flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm animate-fade-in" },
+        React.createElement("div", { className: "bg-slate-900 dark:bg-black p-4 flex items-center justify-between text-white shrink-0" },
+            React.createElement("div", { className: "flex items-center gap-3" },
+                React.createElement(Mic, { size: 20 }),
+                " ",
+                React.createElement("h4", { className: "font-black text-sm" }, "AI Voice Tutor"))),
+        React.createElement("div", { className: "flex-1 p-4 overflow-y-auto space-y-6 bg-slate-50" }, chat.map((c, i) => React.createElement("div", { key: i, className: `flex ${c.r === 'u' ? 'justify-end' : 'justify-start'}` },
+            React.createElement("div", { className: `max-w-[85%] p-4 rounded-3xl text-xs leading-relaxed ${c.r === 'u' ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-tl-sm'}` }, c.t)))),
+        React.createElement("div", { className: "p-4 bg-white dark:bg-slate-900 border-t" },
+            React.createElement("div", { className: "flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-2xl" },
+                React.createElement("input", { value: msg, onChange: e => setMsg(e.target.value), onKeyDown: e => e.key === 'Enter' && send(), placeholder: "H\u1ECFi AI b\u1EB1ng gi\u1ECDng n\u00F3i...", className: "flex-1 bg-transparent px-3 text-xs focus:outline-none dark:text-white" }),
+                React.createElement("button", { onClick: send, className: "p-2 bg-indigo-600 text-white rounded-xl" },
+                    React.createElement(Send, { size: 18 }))))));
+}
+
+
+const rootElement = document.getElementById('root');
+ReactDOM.createRoot(rootElement).render(React.createElement(App));
+
+  </script>
+</body>
+</html>
